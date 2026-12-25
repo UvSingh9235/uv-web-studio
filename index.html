@@ -1,0 +1,2972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UV Web Studio — Live 3D &amp; Scroll-Animated Websites</title>
+  <meta name="description" content="UV Web Studio builds vibrant, high-speed 3D scroll-animated websites with live interactive demos, booking dashboard, WhatsApp &amp; Gmail alerts." />
+  <meta name="theme-color" content="#07051a" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #060417;
+      --bg-2: #0c0826;
+      --glass: rgba(16, 12, 42, 0.56);
+      --glass-strong: rgba(12, 9, 32, 0.86);
+      --line: rgba(255, 255, 255, 0.14);
+      --text: #f8f7ff;
+      --muted: #b8b5d6;
+      --cyan: #00f5ff;
+      --violet: #a855f7;
+      --magenta: #ff2e93;
+      --gold: #ffc837;
+      --emerald: #00f5a0;
+      --wa: #25d366;
+      --radius: 24px;
+      --max: 1200px;
+      --grad-aurora: linear-gradient(120deg, var(--cyan), var(--violet), var(--magenta), var(--gold));
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      overflow-x: clip;
+    }
+
+    body {
+      background:
+        radial-gradient(ellipse 90% 60% at 50% 0%, #170d44 0%, #090520 55%, #050314 100%);
+      color: var(--text);
+      line-height: 1.55;
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ===== GLOBAL CONTINUOUS AURORA MESH ===== */
+    .aurora-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .aurora-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(88px);
+      opacity: 0.42;
+      will-change: transform;
+      animation: blobDrift 16s ease-in-out infinite alternate;
+    }
+    .blob-1 {
+      width: 44vw; height: 44vw; max-width: 560px; max-height: 560px;
+      top: 12%; left: -10%;
+      background: radial-gradient(circle, rgba(0,245,255,0.65), rgba(168,85,247,0.22) 60%, transparent 78%);
+      animation-duration: 14s;
+    }
+    .blob-2 {
+      width: 46vw; height: 46vw; max-width: 600px; max-height: 600px;
+      top: 38%; right: -12%;
+      background: radial-gradient(circle, rgba(255,46,147,0.62), rgba(168,85,247,0.28) 58%, transparent 76%);
+      animation-duration: 18s;
+      animation-delay: -5s;
+    }
+    .blob-3 {
+      width: 42vw; height: 42vw; max-width: 520px; max-height: 520px;
+      bottom: -8%; left: 26%;
+      background: radial-gradient(circle, rgba(255,200,55,0.45), rgba(0,245,160,0.24) 60%, transparent 78%);
+      animation-duration: 21s;
+      animation-delay: -8s;
+    }
+    @keyframes blobDrift {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(7vw, -5vh, 0) scale(1.16); }
+      100% { transform: translate3d(-5vw, 6vh, 0) scale(0.95); }
+    }
+
+    /* ===== TOP RAINBOW SCROLL PROGRESS BAR ===== */
+    .progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 3px;
+      width: 0%;
+      z-index: 200;
+      background: linear-gradient(90deg, var(--cyan), var(--violet), var(--magenta), var(--gold), var(--emerald));
+      background-size: 200% 100%;
+      animation: bgSlide 3s linear infinite;
+      box-shadow: 0 0 18px rgba(0,245,255,0.85), 0 0 30px rgba(255,46,147,0.5);
+    }
+    @keyframes bgSlide {
+      to { background-position: 200% 0%; }
+    }
+
+    /* ===== FIXED SIDE FALLING ENERGY COMET RAIL (SCROLL-LINKED) ===== */
+    .scroll-rail {
+      position: fixed;
+      right: 10px;
+      top: 12vh;
+      bottom: 12vh;
+      width: 4px;
+      border-radius: 99px;
+      background: rgba(255,255,255,0.08);
+      z-index: 90;
+      pointer-events: none;
+    }
+    .scroll-rail-fill {
+      position: absolute;
+      top: 0; left: 0; width: 100%;
+      height: 0%;
+      border-radius: 99px;
+      background: linear-gradient(180deg, var(--cyan), var(--violet), var(--magenta), var(--gold));
+      box-shadow: 0 0 12px var(--cyan);
+    }
+    .scroll-comet {
+      position: absolute;
+      top: 0%;
+      left: 50%;
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background: #fff;
+      box-shadow:
+        0 0 10px #fff,
+        0 0 22px var(--cyan),
+        0 0 36px var(--magenta);
+      animation: pulseOrb 1.2s ease-in-out infinite alternate;
+    }
+    @keyframes pulseOrb {
+      from { transform: translate(-50%, -50%) scale(0.92); }
+      to { transform: translate(-50%, -50%) scale(1.26); }
+    }
+
+    /* ===== NAVBAR ===== */
+    .navbar {
+      position: fixed;
+      top: 14px; left: 50%;
+      transform: translateX(-50%);
+      width: min(var(--max), calc(100% - 24px));
+      padding: 9px 14px 9px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-radius: 999px;
+      background: rgba(10, 7, 29, 0.56);
+      border: 1px solid rgba(255,255,255,0.14);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      z-index: 150;
+      transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .navbar.scrolled {
+      background: rgba(9, 6, 28, 0.88);
+      border-color: rgba(0,245,255,0.34);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.55), 0 0 24px rgba(168,85,247,0.18);
+    }
+
+    .brand {
+      display: inline-flex; align-items: center; gap: 10px;
+      text-decoration: none; color: var(--text); user-select: none;
+    }
+    .brand-mark {
+      width: 34px; height: 34px; flex-shrink: 0;
+      animation: slowSpin 16s linear infinite;
+      filter: drop-shadow(0 0 10px rgba(0,245,255,0.55));
+    }
+    @keyframes slowSpin { to { transform: rotate(360deg); } }
+    .brand-text { display: flex; align-items: baseline; gap: 6px; line-height: 1; }
+    .brand-uv {
+      font-family: "Syne", sans-serif; font-weight: 800; font-size: 1.32rem;
+      letter-spacing: 0.06em;
+      background: var(--grad-aurora);
+      background-size: 240% auto;
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      animation: bgSlide 4s linear infinite;
+    }
+    .brand-studio {
+      font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 600;
+      font-size: 1.2rem; color: #f8f7ff;
+    }
+
+    .nav-links { display: flex; align-items: center; gap: 22px; list-style: none; }
+    .nav-links a {
+      text-decoration: none; color: var(--muted); font-size: 0.85rem; font-weight: 600;
+      transition: color 0.25s ease;
+    }
+    .nav-links a:hover { color: var(--cyan); }
+    .nav-actions { display: flex; align-items: center; gap: 8px; }
+
+    /* ===== BUTTONS ===== */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 11px 20px; border-radius: 999px;
+      font-family: inherit; font-size: 0.86rem; font-weight: 700;
+      text-decoration: none; cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.2s ease, box-shadow 0.25s ease, filter 0.2s ease;
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-sm { padding: 8px 14px; font-size: 0.79rem; }
+    .btn-aurora {
+      background: linear-gradient(120deg, var(--cyan) 0%, #7c3aed 48%, var(--magenta) 100%);
+      background-size: 200% auto;
+      color: #fff;
+      box-shadow: 0 8px 26px rgba(168,85,247,0.42), 0 0 18px rgba(0,245,255,0.28);
+      animation: bgSlide 5s linear infinite;
+    }
+    .btn-aurora:hover { transform: translateY(-2px); filter: brightness(1.08); }
+    .btn-gold {
+      background: linear-gradient(135deg, #ffe066, #ff8f3f);
+      color: #160c02;
+      box-shadow: 0 8px 24px rgba(255,143,63,0.34);
+    }
+    .btn-gold:hover { transform: translateY(-2px); }
+    .btn-wa {
+      background: linear-gradient(135deg, #2ee372, #12b855);
+      color: #04190c;
+      box-shadow: 0 8px 24px rgba(37,211,102,0.35);
+    }
+    .btn-wa:hover { transform: translateY(-2px); }
+    .btn-glass {
+      background: rgba(255,255,255,0.08);
+      border-color: rgba(255,255,255,0.2);
+      color: var(--text);
+      backdrop-filter: blur(10px);
+    }
+    .btn-glass:hover { border-color: var(--cyan); background: rgba(0,245,255,0.12); transform: translateY(-2px); }
+    .btn-danger {
+      background: rgba(255,46,100,0.18);
+      border-color: rgba(255,46,100,0.45);
+      color: #ff9eb7;
+    }
+    .btn-admin-lock {
+      position: relative;
+      padding: 8px 12px;
+      background: rgba(255,200,55,0.12);
+      border-color: rgba(255,200,55,0.42);
+      color: var(--gold);
+    }
+    .btn-admin-lock:hover { background: rgba(255,200,55,0.24); }
+    .badge-dot {
+      display: none;
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--magenta);
+      box-shadow: 0 0 10px var(--magenta);
+    }
+    .badge-dot.show { display: inline-block; }
+
+    /* ===== HERO: UNOBSTRUCTED LIVE 3D COLORFUL ANIMATION ===== */
+    .hero-scroll {
+      position: relative;
+      height: 220vh;
+      z-index: 2;
+    }
+    .hero-sticky {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      height: 100svh;
+      width: 100%;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 44%, #1c1052 0%, #0b0628 48%, #040212 100%);
+    }
+    #heroCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      touch-action: pan-y;
+    }
+    #heroCanvas:active { cursor: grabbing; }
+
+    /* Subtle top badge — NEVER blocks center animation! */
+    .hero-top-chip {
+      position: absolute;
+      top: 82px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 8;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 15px;
+      border-radius: 999px;
+      background: rgba(8, 5, 28, 0.56);
+      border: 1px solid rgba(0,245,255,0.38);
+      backdrop-filter: blur(12px);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .live-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 12px var(--emerald);
+      animation: livePing 1.4s ease-in-out infinite;
+    }
+    @keyframes livePing {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.45); opacity: 0.55; }
+    }
+
+    /* Hero bottom compact strip — leaves middle 70%+ screen 100% OPEN! */
+    .hero-bottom-dock {
+      position: absolute;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      width: min(940px, calc(100% - 28px));
+      z-index: 9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 20px;
+      border-radius: 22px;
+      background: rgba(9, 6, 30, 0.58);
+      border: 1px solid rgba(255,255,255,0.18);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 16px 46px rgba(0,0,0,0.45), inset 0 0 24px rgba(0,245,255,0.06);
+      transition: transform 0.2s linear, opacity 0.2s linear;
+    }
+    .hero-dock-text h1 {
+      font-family: "Syne", sans-serif;
+      font-size: clamp(1.08rem, 2.2vw, 1.48rem);
+      font-weight: 800;
+      line-height: 1.1;
+      background: linear-gradient(90deg, #fff 0%, var(--cyan) 38%, var(--magenta) 74%, var(--gold) 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      animation: bgSlide 5s linear infinite;
+    }
+    .hero-dock-text p {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .hero-dock-actions {
+      display: flex; align-items: center; gap: 9px; flex-shrink: 0;
+    }
+
+    /* Warp-stage subtitle that flashes briefly only at the outer bottom edge while scrolling into tunnel */
+    .hero-warp-tag {
+      position: absolute;
+      bottom: 96px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 8;
+      font-family: "Syne", sans-serif;
+      font-size: clamp(0.84rem, 1.6vw, 1.05rem);
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      text-shadow: 0 0 18px rgba(255,200,55,0.75);
+      opacity: 0;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    /* Falling energy orb shooting down out of the Hero as you scroll */
+    .falling-orb-stage {
+      position: relative;
+      height: 120px;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: visible;
+      pointer-events: none;
+      margin-top: -60px;
+    }
+    .falling-beam {
+      width: 4px;
+      height: 140px;
+      border-radius: 99px;
+      background: linear-gradient(180deg, var(--cyan), var(--magenta), var(--gold), transparent);
+      box-shadow: 0 0 24px var(--cyan), 0 0 42px var(--magenta);
+      position: relative;
+    }
+    .falling-orb {
+      position: absolute;
+      top: 0; left: 50%;
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      transform: translate(-50%, 0);
+      background: radial-gradient(circle, #fff 15%, var(--cyan) 48%, var(--magenta) 90%);
+      box-shadow: 0 0 24px var(--cyan), 0 0 48px var(--magenta), 0 0 68px var(--violet);
+    }
+
+    /* ===== DUAL CONTINUOUS MARQUEE ===== */
+    .marquee-wrap {
+      position: relative;
+      z-index: 3;
+      padding: 18px 0;
+      overflow: hidden;
+      border-top: 1px solid rgba(0,245,255,0.18);
+      border-bottom: 1px solid rgba(255,46,147,0.18);
+      background: rgba(11, 7, 34, 0.68);
+      backdrop-filter: blur(8px);
+    }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      gap: 16px;
+      animation: marqueeLeft 22s linear infinite;
+    }
+    .marquee-wrap:hover .marquee-track { animation-play-state: paused; }
+    @keyframes marqueeLeft {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .m-chip {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(0,245,255,0.11), rgba(255,46,147,0.11));
+      border: 1px solid rgba(255,255,255,0.16);
+      font-family: "Syne", sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #fff;
+      white-space: nowrap;
+    }
+    .m-chip .dot-c { color: var(--cyan); }
+    .m-chip .dot-m { color: var(--magenta); }
+    .m-chip .dot-g { color: var(--gold); }
+    .m-chip .dot-e { color: var(--emerald); }
+
+    /* ===== SHARED SECTION STYLES ===== */
+    section.content-section {
+      position: relative;
+      z-index: 3;
+      padding: 82px 0;
+    }
+    .container { width: min(var(--max), calc(100% - 32px)); margin: 0 auto; }
+
+    .section-head {
+      text-align: center;
+      max-width: 740px;
+      margin: 0 auto 44px;
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(0,245,255,0.1);
+      border: 1px solid rgba(0,245,255,0.34);
+      font-size: 0.72rem; font-weight: 700;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 14px;
+    }
+    .section-title {
+      font-family: "Syne", sans-serif; font-weight: 800;
+      font-size: clamp(1.85rem, 4.4vw, 3.1rem);
+      line-height: 1.08; letter-spacing: -0.02em;
+    }
+    .section-title em {
+      font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 600;
+      font-size: 1.14em;
+      background: var(--grad-aurora);
+      background-size: 220% auto;
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      animation: bgSlide 5s linear infinite;
+    }
+    .section-desc { margin-top: 12px; color: var(--muted); font-size: 0.96rem; }
+
+    /* Scroll reveal animations (distinct 3D styles!) */
+    .reveal {
+      opacity: 0;
+      transform: translateY(34px) scale(0.96);
+      transition: opacity 0.72s cubic-bezier(0.22,1,0.36,1), transform 0.72s cubic-bezier(0.22,1,0.36,1);
+    }
+    .reveal-left {
+      opacity: 0;
+      transform: perspective(900px) translateX(-46px) rotateY(10deg);
+      transition: opacity 0.78s cubic-bezier(0.22,1,0.36,1), transform 0.78s cubic-bezier(0.22,1,0.36,1);
+    }
+    .reveal-right {
+      opacity: 0;
+      transform: perspective(900px) translateX(46px) rotateY(-10deg);
+      transition: opacity 0.78s cubic-bezier(0.22,1,0.36,1), transform 0.78s cubic-bezier(0.22,1,0.36,1);
+    }
+    .reveal.in, .reveal-left.in, .reveal-right.in {
+      opacity: 1;
+      transform: perspective(900px) translate3d(0,0,0) rotateY(0deg) scale(1);
+    }
+
+    /* Spinning rainbow border wrapper */
+    .neon-frame {
+      position: relative;
+      border-radius: var(--radius);
+      padding: 2px;
+      overflow: hidden;
+      background: rgba(255,255,255,0.08);
+    }
+    .neon-frame::before {
+      content: "";
+      position: absolute;
+      inset: -60%;
+      background: conic-gradient(from 0deg, var(--cyan), var(--violet), var(--magenta), var(--gold), var(--emerald), var(--cyan));
+      animation: slowSpin 7s linear infinite;
+      z-index: 0;
+      opacity: 0.78;
+    }
+    .neon-inner {
+      position: relative;
+      z-index: 1;
+      border-radius: calc(var(--radius) - 2px);
+      background: rgba(11, 8, 32, 0.94);
+      overflow: hidden;
+      height: 100%;
+    }
+
+    /* ===== LIVE MOTION LAB (4 ALWAYS-RUNNING INTERACTIVE ANIMATIONS) ===== */
+    .lab-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 22px;
+    }
+    .lab-card-inner {
+      display: flex; flex-direction: column;
+    }
+    .lab-stage {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      min-height: 230px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 50%, #190f45 0%, #070419 100%);
+    }
+    .lab-stage canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+    }
+    .lab-badge {
+      position: absolute; top: 14px; left: 14px; z-index: 5;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 11px; border-radius: 999px;
+      background: rgba(6,4,22,0.72);
+      border: 1px solid rgba(0,245,255,0.42);
+      font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--cyan);
+      backdrop-filter: blur(8px);
+    }
+    .lab-info {
+      padding: 20px 22px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      flex-wrap: wrap;
+    }
+    .lab-info h3 { font-family: "Syne", sans-serif; font-size: 1.08rem; }
+    .lab-info p { font-size: 0.83rem; color: var(--muted); }
+
+    /* Lab Demo 2: Continuous 3D Holographic Floating Card */
+    .holo-stage {
+      display: grid; place-items: center; perspective: 900px;
+      background:
+        radial-gradient(circle at 30% 25%, rgba(0,245,255,0.28), transparent 48%),
+        radial-gradient(circle at 75% 75%, rgba(255,46,147,0.3), transparent 50%),
+        #0b0726;
+    }
+    .holo-card {
+      width: min(260px, 76%);
+      padding: 22px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.16), rgba(168,85,247,0.22), rgba(0,245,255,0.16));
+      border: 1.5px solid rgba(255,255,255,0.38);
+      box-shadow: 0 22px 54px rgba(0,0,0,0.6), 0 0 34px rgba(255,46,147,0.35);
+      transform-style: preserve-3d;
+      animation: holoFloat 5s ease-in-out infinite;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .holo-card::after {
+      content: "";
+      position: absolute; inset: -40%;
+      background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,0.45) 50%, transparent 65%);
+      transform: translateX(-100%) rotate(15deg);
+      animation: holoSweep 3.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes holoFloat {
+      0%, 100% { transform: rotateX(10deg) rotateY(-16deg) translateY(0); }
+      50% { transform: rotateX(-8deg) rotateY(16deg) translateY(-10px); }
+    }
+    @keyframes holoSweep {
+      0%, 20% { transform: translateX(-90%) rotate(12deg); }
+      80%, 100% { transform: translateX(90%) rotate(12deg); }
+    }
+    .holo-chip {
+      width: 36px; height: 26px; border-radius: 6px;
+      background: linear-gradient(135deg, var(--gold), #ff8f3f);
+      margin-bottom: 18px;
+      box-shadow: 0 0 14px rgba(255,200,55,0.6);
+    }
+    .holo-title { font-family: "Syne", sans-serif; font-size: 1.15rem; font-weight: 800; color: #fff; }
+    .holo-sub { font-size: 0.78rem; color: #e2e8ff; margin-top: 4px; opacity: 0.9; }
+    .holo-row { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; font-size: 0.72rem; color: var(--cyan); font-weight: 700; letter-spacing: 0.1em; }
+
+    /* Tunnel theme switch buttons */
+    .theme-pills { display: flex; gap: 6px; }
+    .theme-pill {
+      padding: 5px 10px; border-radius: 999px; font-size: 0.7rem; font-weight: 700;
+      border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.06);
+      color: var(--muted); cursor: pointer;
+    }
+    .theme-pill.active { background: var(--cyan); color: #050516; border-color: var(--cyan); }
+
+    /* ===== ENHANCED WATERMARK-CROPPED IMAGE WRAPPER ===== */
+    .crop-frame {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #1b0c4f, #3b0d54, #073854);
+    }
+    .crop-frame img {
+      width: 100%; height: 100%; display: block; object-fit: cover;
+      /* Boosts dull blacks into rich vibrant luxury visuals + crops bottom-right sparkle */
+      transform: scale(1.30);
+      transform-origin: 22% 28%;
+      filter: brightness(1.18) contrast(1.1) saturate(1.38);
+      transition: transform 0.7s cubic-bezier(0.22,1,0.36,1), filter 0.4s ease;
+    }
+    .crop-frame::before {
+      content: "";
+      position: absolute; inset: 0; z-index: 2; pointer-events: none;
+      background: linear-gradient(115deg, transparent 30%, rgba(0,245,255,0.16) 50%, transparent 70%);
+      transform: translateX(-120%);
+      animation: sheenSweep 5.5s ease-in-out infinite;
+    }
+    @keyframes sheenSweep {
+      0%, 40% { transform: translateX(-120%); }
+      90%, 100% { transform: translateX(120%); }
+    }
+    .crop-frame::after {
+      content: "";
+      position: absolute; inset: 0; z-index: 1; pointer-events: none;
+      background:
+        radial-gradient(circle at 96% 96%, rgba(10,6,32,0.88) 0%, transparent 32%),
+        linear-gradient(to top, rgba(9,6,30,0.72) 0%, transparent 45%),
+        linear-gradient(135deg, rgba(0,245,255,0.08), transparent 45%, rgba(255,46,147,0.12));
+    }
+
+    /* ===== BUSINESS SWITCHER ===== */
+    .tabs-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 28px; }
+    .tab-btn {
+      padding: 11px 20px; border-radius: 999px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.16);
+      color: var(--muted); font-family: inherit; font-size: 0.87rem; font-weight: 700;
+      cursor: pointer; transition: all 0.24s ease;
+    }
+    .tab-btn:hover { color: #fff; border-color: var(--cyan); }
+    .tab-btn.active {
+      background: linear-gradient(120deg, var(--cyan), var(--violet), var(--magenta));
+      background-size: 200% auto;
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 8px 26px rgba(168,85,247,0.42);
+      animation: bgSlide 4s linear infinite;
+    }
+
+    .switcher-card {
+      display: grid; grid-template-columns: 1.12fr 1fr;
+      transition: opacity 0.25s ease;
+    }
+    .switcher-media { aspect-ratio: 16 / 10; min-height: 320px; }
+    .switcher-card:hover .switcher-media img { transform: scale(1.37); }
+    .switcher-badge {
+      position: absolute; top: 18px; left: 18px; z-index: 4;
+      padding: 6px 14px; border-radius: 999px;
+      background: rgba(8, 5, 28, 0.78);
+      border: 1px solid var(--cyan);
+      font-size: 0.74rem; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--cyan);
+    }
+    .switcher-body {
+      padding: 36px; display: flex; flex-direction: column; justify-content: center; gap: 15px;
+    }
+    .switcher-body h3 { font-family: "Syne", sans-serif; font-size: clamp(1.35rem, 2.5vw, 1.95rem); line-height: 1.16; }
+    .switcher-body p { color: var(--muted); font-size: 0.94rem; }
+    .feat-list { list-style: none; display: grid; gap: 10px; margin: 4px 0; }
+    .feat-list li { display: flex; align-items: center; gap: 10px; font-size: 0.9rem; }
+    .feat-check {
+      width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
+      display: grid; place-items: center; font-size: 0.74rem; font-weight: 800;
+      background: rgba(0,245,160,0.16); border: 1px solid var(--emerald); color: var(--emerald);
+    }
+
+    /* ===== SCROLL JOURNEY TIMELINE ("NEECHE AA RAHA HAI" ORB) ===== */
+    .timeline {
+      position: relative;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 20px 0;
+    }
+    .timeline-track {
+      position: absolute;
+      top: 0; bottom: 0; left: 50%;
+      width: 4px;
+      transform: translateX(-50%);
+      border-radius: 99px;
+      background: rgba(255,255,255,0.1);
+      overflow: visible;
+    }
+    .timeline-fill {
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 0%;
+      border-radius: 99px;
+      background: linear-gradient(180deg, var(--cyan), var(--violet), var(--magenta), var(--gold));
+      box-shadow: 0 0 18px var(--cyan), 0 0 28px var(--magenta);
+    }
+    .timeline-orb {
+      position: absolute;
+      top: 0%; left: 50%;
+      width: 26px; height: 26px; border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle, #fff 20%, var(--cyan) 55%, var(--magenta) 95%);
+      box-shadow: 0 0 22px var(--cyan), 0 0 42px var(--magenta), 0 0 60px var(--gold);
+      z-index: 4;
+    }
+    .t-row {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 64px 1fr;
+      align-items: center;
+      margin-bottom: 42px;
+    }
+    .t-row:last-child { margin-bottom: 0; }
+    .t-node {
+      grid-column: 2;
+      justify-self: center;
+      width: 20px; height: 20px; border-radius: 50%;
+      background: #140d3a;
+      border: 3px solid rgba(255,255,255,0.28);
+      z-index: 3;
+      transition: all 0.35s ease;
+    }
+    .t-row.lit .t-node {
+      background: var(--gold);
+      border-color: #fff;
+      box-shadow: 0 0 18px var(--gold), 0 0 34px var(--magenta);
+      transform: scale(1.25);
+    }
+    .t-card {
+      padding: 24px;
+      border-radius: 20px;
+      background: var(--glass);
+      border: 1px solid rgba(255,255,255,0.14);
+      backdrop-filter: blur(12px);
+      transition: border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+    .t-row.lit .t-card {
+      border-color: rgba(0,245,255,0.48);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.45), 0 0 26px rgba(168,85,247,0.24);
+    }
+    .t-row.left .t-card { grid-column: 1; text-align: right; }
+    .t-row.right .t-card { grid-column: 3; text-align: left; }
+    .t-step {
+      font-family: "Syne", sans-serif; font-size: 0.78rem; font-weight: 800;
+      letter-spacing: 0.16em; color: var(--gold); text-transform: uppercase;
+    }
+    .t-card h3 { font-family: "Syne", sans-serif; font-size: 1.18rem; margin: 6px 0; }
+    .t-card p { font-size: 0.88rem; color: var(--muted); }
+
+    /* ===== BEFORE / AFTER SLIDER (LIVE ANIMATED AFTER SIDE!) ===== */
+    .ba-shell {
+      position: relative;
+      width: 100%; max-width: 980px; margin: 0 auto;
+      aspect-ratio: 16 / 9; min-height: 310px;
+      border-radius: 26px; overflow: hidden;
+      border: 2px solid rgba(0,245,255,0.45);
+      box-shadow: 0 28px 80px rgba(0,0,0,0.6), 0 0 42px rgba(168,85,247,0.28);
+      user-select: none; touch-action: pan-y; cursor: ew-resize;
+    }
+    .ba-layer { position: absolute; inset: 0; }
+    .ba-after .crop-frame { position: absolute; inset: 0; }
+    .ba-after-glow {
+      position: absolute; inset: 0; z-index: 2; pointer-events: none;
+      background:
+        radial-gradient(circle at 20% 25%, rgba(0,245,255,0.4), transparent 42%),
+        radial-gradient(circle at 82% 72%, rgba(255,46,147,0.42), transparent 46%),
+        radial-gradient(circle at 60% 20%, rgba(255,200,55,0.24), transparent 40%);
+      animation: baPulse 4.5s ease-in-out infinite alternate;
+    }
+    @keyframes baPulse {
+      from { opacity: 0.65; transform: scale(1); }
+      to { opacity: 1; transform: scale(1.08); }
+    }
+    .ba-after-ui {
+      position: absolute; inset: 0; z-index: 3;
+      padding: clamp(18px, 4vw, 42px);
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .ba-top { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    .ba-chip {
+      padding: 6px 13px; border-radius: 999px; font-size: 0.72rem; font-weight: 800;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      background: rgba(8, 5, 28, 0.78);
+      border: 1px solid var(--cyan); color: var(--cyan);
+    }
+    .ba-mini-ring {
+      position: absolute; right: 9%; top: 50%; transform: translateY(-50%);
+      width: clamp(92px, 16vw, 175px); height: clamp(92px, 16vw, 175px);
+      border-radius: 50%;
+      border: 3px solid rgba(0,245,255,0.8);
+      border-top-color: var(--magenta);
+      border-bottom-color: var(--gold);
+      box-shadow: 0 0 36px rgba(0,245,255,0.45), inset 0 0 28px rgba(255,46,147,0.35);
+      animation: slowSpin 5s linear infinite;
+      pointer-events: none;
+    }
+    .ba-after-bottom h4 {
+      font-family: "Syne", sans-serif; font-size: clamp(1.25rem, 3.2vw, 2.3rem); line-height: 1.08; max-width: 500px;
+      text-shadow: 0 6px 26px rgba(0,0,0,0.9);
+    }
+    .ba-after-bottom p { font-size: clamp(0.8rem, 1.3vw, 0.94rem); color: #eef2ff; margin-top: 6px; max-width: 440px; }
+
+    .ba-before {
+      background: #e5e7eb; color: #374151;
+      clip-path: inset(0 50% 0 0);
+      display: flex; flex-direction: column; padding: clamp(16px, 3.5vw, 36px); gap: 14px;
+      z-index: 4;
+    }
+    .old-nav { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid #cbd5e1; font-size: 0.8rem; font-weight: 700; }
+    .old-tag { background: #4b5563; color: #fff; padding: 4px 10px; border-radius: 4px; font-size: 0.68rem; text-transform: uppercase; }
+    .old-body { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: center; }
+    .old-box { background: #d1d5db; border: 1px dashed #9ca3af; border-radius: 6px; height: 100%; min-height: 110px; display: grid; place-items: center; font-size: 0.78rem; text-align: center; padding: 12px; color: #4b5563; }
+    .old-copy h4 { font-size: clamp(1rem, 2.2vw, 1.45rem); color: #1f2937; margin-bottom: 6px; }
+    .old-copy p { font-size: clamp(0.75rem, 1.2vw, 0.88rem); color: #4b5563; }
+    .old-btn { display: inline-block; margin-top: 10px; padding: 7px 14px; background: #4b5563; color: #fff; font-size: 0.75rem; border-radius: 3px; }
+    .ba-handle {
+      position: absolute; top: 0; bottom: 0; left: 50%; width: 3px;
+      background: linear-gradient(180deg, var(--cyan), #fff, var(--magenta), var(--gold));
+      z-index: 6; transform: translateX(-50%); pointer-events: none;
+      box-shadow: 0 0 18px var(--cyan);
+    }
+    .ba-knob {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 50px; height: 50px; border-radius: 50%;
+      background: #0d082b; border: 2.5px solid var(--cyan);
+      box-shadow: 0 0 28px var(--cyan), 0 0 42px var(--magenta);
+      display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 1.05rem;
+      animation: knobBeat 1.8s ease-in-out infinite;
+    }
+    @keyframes knobBeat {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      50% { transform: translate(-50%, -50%) scale(1.1); }
+    }
+
+    /* ===== BENTO GRID WITH LIVE MICRO-ANIMATIONS ===== */
+    .bento-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .bento-card {
+      position: relative; padding: 26px; border-radius: 22px;
+      background: linear-gradient(160deg, rgba(22,16,56,0.72), rgba(10,7,30,0.82));
+      border: 1px solid rgba(255,255,255,0.14);
+      overflow: hidden;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .bento-card:hover {
+      transform: translateY(-6px);
+      border-color: var(--cyan);
+      box-shadow: 0 18px 42px rgba(0,0,0,0.48), 0 0 26px rgba(0,245,255,0.2);
+    }
+    .bento-anim {
+      height: 62px; margin-bottom: 16px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    /* Mini Anim 1: Orbit rings */
+    .m-orbit {
+      position: relative; width: 54px; height: 54px;
+    }
+    .m-orbit span {
+      position: absolute; inset: 0; border-radius: 50%;
+      border: 2px solid var(--cyan);
+      animation: slowSpin 3s linear infinite;
+    }
+    .m-orbit span:nth-child(2) { inset: 8px; border-color: var(--magenta); animation-direction: reverse; animation-duration: 2.2s; }
+    .m-orbit span:nth-child(3) { inset: 18px; border: none; background: var(--gold); box-shadow: 0 0 14px var(--gold); animation: livePing 1.2s ease-in-out infinite; }
+    /* Mini Anim 2: Bouncing WA chat dots */
+    .m-chat { display: flex; flex-direction: column; gap: 6px; }
+    .m-bubble {
+      height: 16px; border-radius: 99px;
+      background: linear-gradient(90deg, #25d366, #00f5a0);
+      animation: chatPulse 2.4s ease-in-out infinite;
+    }
+    .m-bubble.b2 { width: 56px; margin-left: 18px; background: linear-gradient(90deg, var(--violet), var(--magenta)); animation-delay: 0.6s; }
+    @keyframes chatPulse { 0%, 100% { width: 42px; opacity: 0.7; } 50% { width: 88px; opacity: 1; } }
+    /* Mini Anim 3: Pulsing Calendar */
+    .m-cal { display: grid; grid-template-columns: repeat(4, 14px); gap: 6px; }
+    .m-cal i { width: 14px; height: 14px; border-radius: 4px; background: rgba(255,255,255,0.16); animation: calPing 2.4s infinite; }
+    .m-cal i:nth-child(2) { animation-delay: 0.3s; } .m-cal i:nth-child(3) { animation-delay: 0.6s; }
+    .m-cal i:nth-child(5) { animation-delay: 0.9s; } .m-cal i:nth-child(7) { animation-delay: 1.2s; }
+    .m-cal i:nth-child(8) { animation-delay: 1.5s; }
+    @keyframes calPing { 0%, 70%, 100% { background: rgba(255,255,255,0.16); } 35% { background: var(--gold); box-shadow: 0 0 10px var(--gold); } }
+    /* Mini Anim 4: Gmail flying pulse */
+    .m-mail {
+      width: 58px; height: 40px; border-radius: 10px; position: relative;
+      border: 2px solid var(--magenta); background: rgba(255,46,147,0.16);
+      display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 1.15rem;
+      animation: mailBob 2s ease-in-out infinite;
+    }
+    .m-mail::after {
+      content: "1"; position: absolute; top: -8px; right: -8px;
+      width: 20px; height: 20px; border-radius: 50%; background: var(--cyan); color: #050516;
+      font-size: 0.7rem; display: grid; place-items: center; font-weight: 800;
+      animation: livePing 1.2s infinite;
+    }
+    @keyframes mailBob { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-7px) rotate(3deg); } }
+    /* Mini Anim 5: Equalizer bars */
+    .m-bars { display: flex; align-items: flex-end; gap: 6px; height: 46px; }
+    .m-bars b {
+      width: 10px; border-radius: 99px;
+      background: linear-gradient(180deg, var(--cyan), var(--violet), var(--magenta));
+      animation: eqJump 1.1s ease-in-out infinite alternate;
+    }
+    .m-bars b:nth-child(2) { animation-delay: 0.2s; }
+    .m-bars b:nth-child(3) { animation-delay: 0.45s; }
+    .m-bars b:nth-child(4) { animation-delay: 0.15s; }
+    .m-bars b:nth-child(5) { animation-delay: 0.35s; }
+    @keyframes eqJump { from { height: 14px; } to { height: 46px; } }
+    /* Mini Anim 6: Orbit launch */
+    .m-rocket {
+      font-size: 2rem; display: inline-block;
+      filter: drop-shadow(0 0 14px var(--gold));
+      animation: rocketFloat 1.8s ease-in-out infinite alternate;
+    }
+    @keyframes rocketFloat { from { transform: translate(-4px, 4px) rotate(-10deg); } to { transform: translate(12px, -8px) rotate(4deg); } }
+
+    .bento-card h3 { font-family: "Syne", sans-serif; font-size: 1.12rem; margin-bottom: 6px; }
+    .bento-card p { font-size: 0.89rem; color: var(--muted); }
+
+    /* ===== GALLERY ===== */
+    .gallery-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .gallery-card { cursor: pointer; transition: transform 0.3s ease; }
+    .gallery-card:hover { transform: translateY(-6px); }
+    .gallery-item { aspect-ratio: 16 / 10; }
+    .gallery-item:hover img { transform: scale(1.37); }
+    .gallery-cap {
+      position: absolute; left: 18px; right: 18px; bottom: 16px; z-index: 4;
+      display: flex; justify-content: space-between; align-items: flex-end; gap: 10px;
+    }
+    .gallery-cap h4 { font-family: "Syne", sans-serif; font-size: 1.05rem; color: #fff; text-shadow: 0 4px 14px #000; }
+    .gallery-cap span {
+      font-size: 0.75rem; font-weight: 700; color: #050516;
+      padding: 5px 12px; border-radius: 999px;
+      background: linear-gradient(120deg, var(--cyan), var(--emerald));
+    }
+
+    /* ===== BOOKING & WHATSAPP HUB ===== */
+    .hub-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+    .panel-box {
+      padding: 28px;
+      border-radius: 22px;
+      background: rgba(13, 10, 36, 0.92);
+      height: 100%;
+    }
+    .panel-box h3 { font-family: "Syne", sans-serif; font-size: 1.32rem; margin-bottom: 6px; }
+    .panel-sub { font-size: 0.87rem; color: var(--muted); margin-bottom: 18px; }
+
+    .field-lbl {
+      display: block; font-size: 0.72rem; font-weight: 700;
+      letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--cyan); margin: 14px 0 8px;
+    }
+    .chip-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip-toggle {
+      padding: 8px 13px; border-radius: 999px;
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.16);
+      color: var(--muted); font-family: inherit; font-size: 0.82rem; font-weight: 600;
+      cursor: pointer; transition: all 0.2s ease;
+    }
+    .chip-toggle.selected {
+      background: linear-gradient(120deg, rgba(0,245,255,0.22), rgba(255,46,147,0.22));
+      border-color: var(--cyan); color: #fff;
+    }
+
+    .form-grid { display: grid; gap: 12px; }
+    .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .text-input, .select-input, .textarea-input {
+      width: 100%; padding: 12px 14px; border-radius: 13px;
+      background: rgba(5, 3, 20, 0.78);
+      border: 1px solid rgba(255,255,255,0.18);
+      color: var(--text); font-family: inherit; font-size: 0.9rem;
+      outline: none; transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .text-input:focus, .select-input:focus, .textarea-input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(0,245,255,0.18);
+    }
+    .textarea-input { min-height: 76px; resize: vertical; }
+
+    .wa-bubble {
+      margin-top: 14px;
+      background: rgba(37,211,102,0.12);
+      border: 1px solid rgba(37,211,102,0.34);
+      padding: 15px; border-radius: 16px 16px 4px 16px;
+      font-size: 0.85rem; color: #eafff2; white-space: pre-line;
+      min-height: 126px;
+    }
+
+    .book-success {
+      display: none;
+      padding: 20px; border-radius: 18px;
+      background: linear-gradient(145deg, rgba(0,245,160,0.14), rgba(0,245,255,0.1));
+      border: 1px solid var(--emerald);
+      margin-top: 14px;
+    }
+    .book-success.show { display: block; animation: popIn 0.35s ease; }
+    @keyframes popIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+    .book-status-line { font-size: 0.82rem; color: #d8ffef; margin-top: 6px; }
+
+    .direct-chips {
+      display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px;
+    }
+
+    /* ===== FOOTER ===== */
+    footer {
+      position: relative; z-index: 3;
+      border-top: 1px solid rgba(0,245,255,0.18);
+      padding: 46px 0 112px;
+      background: rgba(5, 3, 20, 0.92);
+    }
+    .footer-inner {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px;
+    }
+    .footer-note { font-size: 0.84rem; color: var(--muted); margin-top: 8px; }
+    .footer-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    /* ===== MODALS (BOOKING POPUP, LIGHTBOX, ADMIN LOGIN & DASHBOARD) ===== */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 250;
+      background: rgba(4, 2, 18, 0.88);
+      backdrop-filter: blur(14px);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      position: relative;
+      width: min(520px, 100%);
+      padding: 28px;
+      border-radius: 26px;
+      background: linear-gradient(160deg, #130d38, #08051e);
+      border: 1.5px solid rgba(0,245,255,0.45);
+      box-shadow: 0 30px 90px rgba(0,0,0,0.82), 0 0 36px rgba(168,85,247,0.28);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    .modal-card.admin-wide { width: min(980px, 100%); }
+    .modal-close {
+      position: absolute; top: 14px; right: 14px; z-index: 5;
+      width: 34px; height: 34px; border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.08);
+      color: #fff; cursor: pointer; font-size: 1.2rem;
+    }
+    .modal-close:hover { background: rgba(255,46,147,0.3); border-color: var(--magenta); }
+
+    /* Admin dashboard UI */
+    .admin-stats {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 18px 0;
+    }
+    .stat-tile {
+      padding: 14px 16px; border-radius: 16px;
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12);
+    }
+    .stat-tile strong { font-family: "Syne", sans-serif; font-size: 1.5rem; display: block; color: var(--cyan); }
+    .stat-tile span { font-size: 0.76rem; color: var(--muted); }
+    .admin-toolbar {
+      display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+      margin-bottom: 14px;
+    }
+    .admin-mode-note {
+      padding: 11px 14px; border-radius: 13px;
+      background: rgba(255,200,55,0.1); border: 1px solid rgba(255,200,55,0.38);
+      font-size: 0.8rem; color: #ffe7a0; margin-bottom: 14px;
+    }
+    .admin-mode-note.cloud-ok {
+      background: rgba(0,245,160,0.12); border-color: rgba(0,245,160,0.45); color: #baffdf;
+    }
+    .booking-list { display: grid; gap: 12px; max-height: 440px; overflow-y: auto; padding-right: 4px; }
+    .bk-card {
+      padding: 16px; border-radius: 16px;
+      background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.12);
+      display: grid; gap: 10px;
+    }
+    .bk-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; }
+    .bk-id { font-family: "Syne", sans-serif; font-size: 0.8rem; color: var(--cyan); font-weight: 800; }
+    .bk-meta { font-size: 0.84rem; color: var(--muted); }
+    .bk-phone { font-size: 0.96rem; font-weight: 800; color: var(--gold); letter-spacing: 0.04em; }
+    .bk-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .bk-status {
+      padding: 6px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+      background: #0d082b; color: #fff; border: 1px solid rgba(255,255,255,0.22);
+    }
+    .login-err {
+      display: none; margin-top: 8px; font-size: 0.84rem; color: #ff85a8; font-weight: 600;
+    }
+
+    /* Lightbox */
+    .lightbox-box {
+      position: relative; width: min(940px, 100%);
+      border-radius: 24px; overflow: hidden;
+      border: 1.5px solid var(--cyan); background: #0a0624;
+    }
+    .lightbox-media { aspect-ratio: 16 / 9; }
+    .lightbox-bar {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 15px 18px; background: rgba(9,6,28,0.94);
+    }
+
+    /* ===== MOBILE STICKY BAR ===== */
+    .mobile-bar {
+      position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 160;
+      display: none; grid-template-columns: 1fr 1fr 1.25fr; gap: 7px;
+      padding: 7px; border-radius: 999px;
+      background: rgba(9, 6, 30, 0.92);
+      border: 1px solid rgba(0,245,255,0.34);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 14px 40px rgba(0,0,0,0.72);
+    }
+    .mobile-bar .btn { padding: 10px 8px; font-size: 0.79rem; }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 980px) {
+      .nav-links { display: none; }
+      .lab-grid, .switcher-card, .hub-grid { grid-template-columns: 1fr; }
+      .bento-grid { grid-template-columns: repeat(2, 1fr); }
+      .admin-stats { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 680px) {
+      .scroll-rail { right: 4px; width: 3px; }
+      .scroll-comet { width: 10px; height: 10px; }
+      .navbar { padding: 7px 10px 7px 12px; top: 8px; }
+      .brand-studio { font-size: 1.04rem; }
+      .brand-uv { font-size: 1.15rem; }
+      .hero-top-chip { top: 68px; font-size: 0.64rem; padding: 5px 11px; }
+      .hero-bottom-dock {
+        flex-direction: column; text-align: center; gap: 10px;
+        bottom: 72px; padding: 12px 14px;
+      }
+      .hero-dock-text p { font-size: 0.74rem; }
+      .hero-dock-actions { width: 100%; justify-content: center; }
+      .hero-dock-actions .btn { padding: 9px 14px; font-size: 0.78rem; }
+      .bento-grid, .gallery-grid, .input-row, .old-body { grid-template-columns: 1fr; }
+      .timeline-track { left: 20px; transform: none; }
+      .t-row { grid-template-columns: 44px 1fr; margin-bottom: 26px; }
+      .t-node { grid-column: 1; }
+      .t-row.left .t-card, .t-row.right .t-card { grid-column: 2; text-align: left; }
+      .ba-shell { aspect-ratio: 4 / 3; }
+      .mobile-bar { display: grid; }
+      .switcher-body, .panel-box { padding: 20px; }
+      section.content-section { padding: 62px 0; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Global continuous glowing aurora background -->
+  <div class="aurora-layer" aria-hidden="true">
+    <div class="aurora-blob blob-1"></div>
+    <div class="aurora-blob blob-2"></div>
+    <div class="aurora-blob blob-3"></div>
+  </div>
+
+  <!-- Top neon scroll progress bar -->
+  <div class="progress-bar" id="progressBar"></div>
+
+  <!-- Global right-side scroll-driven falling comet rail -->
+  <div class="scroll-rail" aria-hidden="true">
+    <div class="scroll-rail-fill" id="railFill"></div>
+    <div class="scroll-comet" id="railComet"></div>
+  </div>
+
+  <!-- NAVBAR -->
+  <nav class="navbar" id="navbar">
+    <a href="#top" class="brand" aria-label="UV Web Studio">
+      <svg class="brand-mark" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="uvNavGrad" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#00F5FF"/>
+            <stop offset="0.38" stop-color="#A855F7"/>
+            <stop offset="0.72" stop-color="#FF2E93"/>
+            <stop offset="1" stop-color="#FFC837"/>
+          </linearGradient>
+        </defs>
+        <circle cx="32" cy="32" r="28" stroke="url(#uvNavGrad)" stroke-width="3.2" stroke-dasharray="14 6"/>
+        <circle cx="32" cy="32" r="20" stroke="#00F5FF" stroke-width="1.2" opacity="0.65"/>
+        <path d="M18 22V34C18 40 22.5 43.5 26.8 43.5C30.8 43.5 33 40.5 33.5 36V22" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M31 22L38.5 43L46 22" stroke="#FFC837" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="brand-text">
+        <span class="brand-uv">UV</span>
+        <span class="brand-studio">Web Studio</span>
+      </span>
+    </a>
+
+    <ul class="nav-links">
+      <li><a href="#motion-lab">Live Motion</a></li>
+      <li><a href="#showcase">Demos</a></li>
+      <li><a href="#journey">Journey</a></li>
+      <li><a href="#compare">Before/After</a></li>
+      <li><a href="#booking">Book</a></li>
+    </ul>
+
+    <div class="nav-actions">
+      <button class="btn btn-admin-lock btn-sm" onclick="openAdmin()" title="Admin Login">
+        &#128274; Admin <span class="badge-dot" id="navNewDot"></span>
+      </button>
+      <a class="btn btn-wa btn-sm" id="navWaBtn" href="#" target="_blank" rel="noopener">WhatsApp</a>
+    </div>
+  </nav>
+
+  <!-- ===== HERO: FULL UNOBSTRUCTED 60FPS 3D COLORFUL ANIMATION ===== -->
+  <header id="top" class="hero-scroll">
+    <div class="hero-sticky">
+      <canvas id="heroCanvas" aria-label="Interactive 3D Aurora Core Animation"></canvas>
+
+      <div class="hero-top-chip">
+        <span class="live-dot"></span> UV Web Studio · Interactive 3D · Drag / Scroll
+      </div>
+
+      <div class="hero-warp-tag" id="heroWarpTag">Entering Motion Experience ↓</div>
+
+      <!-- Compact bottom dock: leaves center animation 100% open & unobstructed! -->
+      <div class="hero-bottom-dock" id="heroDock">
+        <div class="hero-dock-text">
+          <h1>UV Web Studio — Live Motion Websites</h1>
+          <p>60fps animations, scroll storytelling &amp; instant WhatsApp/Gmail booking system.</p>
+        </div>
+        <div class="hero-dock-actions">
+          <a class="btn btn-aurora btn-sm" href="#motion-lab">Live Animations ↓</a>
+          <button class="btn btn-gold btn-sm" onclick="openBookingModal()">Book Slot</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- FALLING ENERGY BRIDGE (Visual cue: animation descending downward on scroll) -->
+  <div class="falling-orb-stage" aria-hidden="true">
+    <div class="falling-beam">
+      <div class="falling-orb" id="bridgeOrb"></div>
+    </div>
+  </div>
+
+  <!-- CONTINUOUS MOVING NEON MARQUEE -->
+  <div class="marquee-wrap" aria-label="Capabilities">
+    <div class="marquee-track">
+      <span class="m-chip"><span class="dot-c">✦</span> 60FPS 3D Live Canvas</span>
+      <span class="m-chip"><span class="dot-m">◈</span> Scroll-Driven Storylines</span>
+      <span class="m-chip"><span class="dot-g">★</span> Vibrant Aurora UI</span>
+      <span class="m-chip"><span class="dot-e">●</span> Admin Login Dashboard</span>
+      <span class="m-chip"><span class="dot-c">✦</span> WhatsApp Lead Flow</span>
+      <span class="m-chip"><span class="dot-m">◈</span> Gmail Auto Alerts</span>
+      <span class="m-chip"><span class="dot-g">★</span> Mobile-First Speed</span>
+      <span class="m-chip"><span class="dot-c">✦</span> 60FPS 3D Live Canvas</span>
+      <span class="m-chip"><span class="dot-m">◈</span> Scroll-Driven Storylines</span>
+      <span class="m-chip"><span class="dot-g">★</span> Vibrant Aurora UI</span>
+      <span class="m-chip"><span class="dot-e">●</span> Admin Login Dashboard</span>
+      <span class="m-chip"><span class="dot-c">✦</span> WhatsApp Lead Flow</span>
+      <span class="m-chip"><span class="dot-m">◈</span> Gmail Auto Alerts</span>
+      <span class="m-chip"><span class="dot-g">★</span> Mobile-First Speed</span>
+    </div>
+  </div>
+
+  <!-- ===== SECTION 1: LIVE MOTION LAB (4 DISTINCT RUNNING ANIMATIONS) ===== -->
+  <section id="motion-lab" class="content-section">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Live Animation Playground</span>
+        <h2 class="section-title">Sirf Dekho Nahi — <em>Live Feel</em> Karo</h2>
+        <p class="section-desc">
+          Har card ke andar ek alag live colorful animation lagatar chal raha hai. Touch ya mouse ghuma kar khud try karo!
+        </p>
+      </div>
+
+      <div class="lab-grid">
+        <!-- Demo 1: Interactive Magnetic Particle Galaxy -->
+        <div class="neon-frame reveal-left">
+          <div class="neon-inner lab-card-inner">
+            <div class="lab-stage">
+              <span class="lab-badge"><span class="live-dot"></span> Interactive Galaxy</span>
+              <canvas id="particleLab"></canvas>
+            </div>
+            <div class="lab-info">
+              <div>
+                <h3>Magnetic Star Network</h3>
+                <p>Cursor ya finger move karo — particles glowing web bana lenge.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Demo 2: 3D Holographic Floating Card -->
+        <div class="neon-frame reveal-right">
+          <div class="neon-inner lab-card-inner">
+            <div class="lab-stage holo-stage" id="holoStage">
+              <span class="lab-badge"><span class="live-dot"></span> 3D Glass Tilt</span>
+              <div class="holo-card" id="holoCard">
+                <div class="holo-chip"></div>
+                <div class="holo-title">UV SIGNATURE</div>
+                <div class="holo-sub">3D Floating Luxury UI Card</div>
+                <div class="holo-row">
+                  <span>60FPS MOTION</span>
+                  <span>● LIVE</span>
+                </div>
+              </div>
+            </div>
+            <div class="lab-info">
+              <div>
+                <h3>Holographic 3D Cards</h3>
+                <p>Lagatar float aur shine karta hai — touch karne par angle badalta hai.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Demo 3: Liquid Neon Plasma Wave -->
+        <div class="neon-frame reveal-left">
+          <div class="neon-inner lab-card-inner">
+            <div class="lab-stage">
+              <span class="lab-badge"><span class="live-dot"></span> Plasma Wave</span>
+              <canvas id="waveLab"></canvas>
+            </div>
+            <div class="lab-info">
+              <div>
+                <h3>Aurora Liquid Waves</h3>
+                <p>Multi-color smooth fluid waves jo bina ruke continuously beh rahi hain.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Demo 4: 3D Hyperspace Ring Tunnel -->
+        <div class="neon-frame reveal-right">
+          <div class="neon-inner lab-card-inner">
+            <div class="lab-stage">
+              <span class="lab-badge"><span class="live-dot"></span> 3D Warp Tunnel</span>
+              <canvas id="tunnelLab"></canvas>
+            </div>
+            <div class="lab-info">
+              <div>
+                <h3>Color-Shift Warp Portal</h3>
+                <p>1 tap me portal ke live colors badal kar client ko dikhao.</p>
+              </div>
+              <div class="theme-pills" id="tunnelThemes">
+                <button class="theme-pill active" data-theme="aurora">Aurora</button>
+                <button class="theme-pill" data-theme="gold">Gold</button>
+                <button class="theme-pill" data-theme="pink">Cyber</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 2: BUSINESS SWITCHER (ENHANCED COLORFUL IMAGES) ===== -->
+  <section id="showcase" class="content-section">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Apna Business Chuno</span>
+        <h2 class="section-title">Har Client Ke Liye <em>Custom Visual</em> World</h2>
+        <p class="section-desc">
+          Tab badlo — vibrant neon border, smooth visual switch aur ready features turant live badlenge.
+        </p>
+      </div>
+
+      <div class="tabs-bar reveal" id="tabsBar">
+        <button class="tab-btn active" data-tab="cafe">Cafe &amp; Food</button>
+        <button class="tab-btn" data-tab="interior">Villa &amp; Interior</button>
+        <button class="tab-btn" data-tab="brand">Product &amp; Perfume</button>
+        <button class="tab-btn" data-tab="studio">Studio &amp; Tech</button>
+      </div>
+
+      <div class="neon-frame reveal">
+        <div class="neon-inner switcher-card" id="switcherCard">
+          <div class="crop-frame switcher-media">
+            <span class="switcher-badge" id="swBadge">Cafe &amp; Food</span>
+            <img id="swImg" src="cafe.png" alt="Cafe Demo" onerror="this.style.opacity='0'" />
+          </div>
+          <div class="switcher-body">
+            <h3 id="swTitle">Warm Visuals, Digital Menu &amp; Table Booking</h3>
+            <p id="swDesc">Premium cafe aur restaurant website jahan visual story ke saath direct WhatsApp order aur table booking mile.</p>
+            <ul class="feat-list" id="swList"></ul>
+            <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:8px;">
+              <a class="btn btn-aurora" id="swWaBtn" href="#" target="_blank" rel="noopener">Aisi Site Chahiye →</a>
+              <button class="btn btn-glass" onclick="openBookingModal()">Demo Book Karo</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 3: SCROLL-DRIVEN JOURNEY ("NEECHE AA RAHA HAI" ORB) ===== -->
+  <section id="journey" class="content-section">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Scroll Karke Dekho</span>
+        <h2 class="section-title">Glowing Orb <em>Neeche Travel</em> Karta Hai</h2>
+        <p class="section-desc">
+          Page neeche scroll karo — beech wala glowing energy orb har step par travel karke usse neon light se ON kar deta hai.
+        </p>
+      </div>
+
+      <div class="timeline" id="timeline">
+        <div class="timeline-track">
+          <div class="timeline-fill" id="tFill"></div>
+          <div class="timeline-orb" id="tOrb"></div>
+        </div>
+
+        <div class="t-row left reveal-left">
+          <div class="t-card">
+            <span class="t-step">Step 01 · Idea</span>
+            <h3>Concept &amp; Color Direction</h3>
+            <p>Business samajh kar bold, eye-catching color theme aur scroll story decide hoti hai — koi dull template nahi.</p>
+          </div>
+          <div class="t-node"></div>
+        </div>
+
+        <div class="t-row right reveal-right">
+          <div class="t-node"></div>
+          <div class="t-card">
+            <span class="t-step">Step 02 · Visuals</span>
+            <h3>3D &amp; AI Brand Art</h3>
+            <p>Matching glow visuals, holographic cards aur custom logo wordmark jo phone screen par crisp dikhein.</p>
+          </div>
+        </div>
+
+        <div class="t-row left reveal-left">
+          <div class="t-card">
+            <span class="t-step">Step 03 · Motion</span>
+            <h3>Live + Scroll Animations</h3>
+            <p>Continuous running hero &amp; live micro-animations plus scroll-synced timeline aur parallax depth.</p>
+          </div>
+          <div class="t-node"></div>
+        </div>
+
+        <div class="t-row right reveal-right">
+          <div class="t-node"></div>
+          <div class="t-card">
+            <span class="t-step">Step 04 · Live Leads</span>
+            <h3>WhatsApp, Gmail &amp; Admin</h3>
+            <p>Direct booking system, Gmail alert aur private Admin Dashboard jisse ek bhi client lead miss na ho.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 4: BEFORE / AFTER DRAG SLIDER ===== -->
+  <section id="compare" class="content-section">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Farq Khud Dekho</span>
+        <h2 class="section-title">Flat Purani Site vs <em>Live UV Motion</em></h2>
+        <p class="section-desc">
+          Beech ka glowing handle left-right drag karo — neeche chalti hui colorful animation turant dikhegi.
+        </p>
+      </div>
+
+      <div class="ba-shell reveal" id="baSlider">
+        <div class="ba-layer ba-after">
+          <div class="crop-frame">
+            <img src="studio.png" alt="UV Web Studio Showcase" onerror="this.style.opacity='0'" />
+          </div>
+          <div class="ba-after-glow"></div>
+          <div class="ba-mini-ring" aria-hidden="true"></div>
+          <div class="ba-after-ui">
+            <div class="ba-top">
+              <span class="ba-chip">UV Web Studio</span>
+              <span class="ba-chip" style="border-color:var(--gold); color:var(--gold);">Live Motion + Glow</span>
+            </div>
+            <div class="ba-after-bottom">
+              <h4>Vibrant, Animated &amp; High-Trust</h4>
+              <p>Continuous glowing rings, smooth scroll storytelling, admin dashboard aur instant WhatsApp leads.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="ba-layer ba-before" id="baBefore">
+          <div class="old-nav">
+            <span>OldTemplate.com</span>
+            <span class="old-tag">Boring Static</span>
+          </div>
+          <div class="old-body">
+            <div class="old-copy">
+              <h4>Welcome To Our Site</h4>
+              <p>Koi animation nahi, flat safed screen, dull look — client 3 second me close kar deta hai.</p>
+              <span class="old-btn">Contact</span>
+            </div>
+            <div class="old-box">[ Static Box ]<br/>No Motion · No Glow</div>
+          </div>
+        </div>
+
+        <div class="ba-handle" id="baHandle">
+          <div class="ba-knob">↔</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 5: ANIMATED FEATURES BENTO GRID ===== -->
+  <section id="features" class="content-section">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Har Card Alive</span>
+        <h2 class="section-title">Features Jo <em>Dikhte Bhi Hain</em> Aur Kaam Bhi</h2>
+      </div>
+
+      <div class="bento-grid">
+        <article class="bento-card reveal">
+          <div class="bento-anim"><div class="m-orbit"><span></span><span></span><span></span></div></div>
+          <h3>3D Orbit &amp; Scroll Warp</h3>
+          <p>60fps lightweight canvas animations jo bina heavy video lag ke Jio 4G aur phone par smooth chalti hain.</p>
+        </article>
+        <article class="bento-card reveal">
+          <div class="bento-anim"><div class="m-chat"><div class="m-bubble"></div><div class="m-bubble b2"></div></div></div>
+          <h3>Direct WhatsApp Leads</h3>
+          <p>Har booking aur inquiry pre-filled message ke saath seedha +91 92358 92993 par pahunchne ke liye ready.</p>
+        </article>
+        <article class="bento-card reveal">
+          <div class="bento-anim"><div class="m-cal"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+          <h3>Private Admin Dashboard</h3>
+          <p>Lock-protected Admin Panel jahan bookings, client mobile numbers, call aur status updates manage hote hain.</p>
+        </article>
+        <article class="bento-card reveal">
+          <div class="bento-anim"><div class="m-mail">@</div></div>
+          <h3>Gmail Auto Notifications</h3>
+          <p>Nayi booking aate hi alert seedha yogeshsingh9235@gmail.com par bhejne ka setup integrated hai.</p>
+        </article>
+        <article class="bento-card reveal">
+          <div class="bento-anim"><div class="m-bars"><b></b><b></b><b></b><b></b><b></b></div></div>
+          <h3>Vibrant Mobile-First UI</h3>
+          <p>Har device par sharp HD look, live neon gradients aur neeche sticky Call / Book / WhatsApp bar.</p>
+        </article>
+        <article class="bento-card reveal">
+          <div class="bento-anim"><span class="m-rocket">&#128640;</span></div>
+          <h3>Fast Live Deployment</h3>
+          <p>GitHub Pages / Netlify free link se lekar custom .com / .in domain setup tak poori flexibility.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 6: VISUAL GALLERY ===== -->
+  <section id="gallery" class="content-section">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Color-Boosted Gallery</span>
+        <h2 class="section-title">Showcase <em>Visuals</em></h2>
+        <p class="section-desc">Photo par click karke full-screen preview me dekho.</p>
+      </div>
+
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 7: LIVE BOOKING + WHATSAPP & GMAIL HUB ===== -->
+  <section id="booking" class="content-section">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Book &amp; Connect</span>
+        <h2 class="section-title">Apna Project <em>Book Karo</em></h2>
+        <p class="section-desc">
+          Booking submit karte hi details Admin Panel me save hongi, Gmail par alert jayega, aur 1-tap WhatsApp confirmation ready milega.
+        </p>
+      </div>
+
+      <div class="hub-grid">
+        <!-- Left: Booking Form -->
+        <div class="neon-frame reveal-left">
+          <div class="neon-inner panel-box">
+            <h3>&#128197; Live Slot Booking</h3>
+            <p class="panel-sub">Apna WhatsApp number zaroor daalna taaki hum aapse turant connect kar sakein.</p>
+
+            <form class="form-grid" id="mainBookingForm">
+              <div class="input-row">
+                <input class="text-input" id="fName" type="text" placeholder="Aapka Poora Naam *" required />
+                <input class="text-input" id="fPhone" type="tel" placeholder="WhatsApp Number (10 digit) *" maxlength="14" required />
+              </div>
+              <select class="select-input" id="fBiz" required>
+                <option value="Cafe / Restaurant">Cafe / Restaurant</option>
+                <option value="Villa / Real Estate / Interior">Villa / Real Estate / Interior</option>
+                <option value="Luxury Product / Online Brand">Luxury Product / Online Brand</option>
+                <option value="Clinic / Salon / Coaching">Clinic / Salon / Coaching</option>
+                <option value="Creative Studio / Custom Website">Creative Studio / Custom Website</option>
+              </select>
+              <div class="input-row">
+                <input class="text-input" id="fDate" type="date" required />
+                <select class="select-input" id="fSlot">
+                  <option value="Morning (10 AM - 1 PM)">Morning (10 AM - 1 PM)</option>
+                  <option value="Afternoon (2 PM - 5 PM)">Afternoon (2 PM - 5 PM)</option>
+                  <option value="Evening (6 PM - 9 PM)">Evening (6 PM - 9 PM)</option>
+                </select>
+              </div>
+              <textarea class="textarea-input" id="fNotes" placeholder="Kaunsi animation ya features chahiye? (Optional)"></textarea>
+              <button class="btn btn-aurora" type="submit" id="fSubmitBtn" style="width:100%;">Confirm Booking &amp; Send Alert →</button>
+            </form>
+
+            <div class="book-success" id="mainBookSuccess"></div>
+          </div>
+        </div>
+
+        <!-- Right: Live WhatsApp Custom Quote Builder -->
+        <div class="neon-frame reveal-right">
+          <div class="neon-inner panel-box">
+            <h3>&#128172; Quick WhatsApp Quote Builder</h3>
+            <p class="panel-sub">Features select karo aur seedha ready message WhatsApp par bhejo.</p>
+
+            <span class="field-lbl">Business Type</span>
+            <div class="chip-group" id="bizChips">
+              <button type="button" class="chip-toggle selected" data-val="Cafe / Restaurant">Cafe</button>
+              <button type="button" class="chip-toggle" data-val="Interior / Real Estate">Interior</button>
+              <button type="button" class="chip-toggle" data-val="Online Product Brand">Brand</button>
+              <button type="button" class="chip-toggle" data-val="Clinic / Salon">Clinic/Salon</button>
+              <button type="button" class="chip-toggle" data-val="Custom Agency / Other">Other</button>
+            </div>
+
+            <span class="field-lbl">Animations &amp; Features</span>
+            <div class="chip-group" id="featChips">
+              <button type="button" class="chip-toggle selected" data-val="3D Live Hero Animation">3D Live Hero</button>
+              <button type="button" class="chip-toggle selected" data-val="Scroll Story Timeline">Scroll Timeline</button>
+              <button type="button" class="chip-toggle" data-val="Booking + Admin Panel">Booking + Admin</button>
+              <button type="button" class="chip-toggle" data-val="WhatsApp & Gmail Alerts">WA + Gmail Alerts</button>
+              <button type="button" class="chip-toggle" data-val="Before/After Slider">Before/After</button>
+              <button type="button" class="chip-toggle" data-val="Custom Domain Setup">Custom Domain</button>
+            </div>
+
+            <div class="wa-bubble" id="waPreview"></div>
+
+            <div class="direct-chips">
+              <a class="btn btn-wa" id="builderSendBtn" href="#" target="_blank" rel="noopener" style="flex:1;">Send on WhatsApp →</a>
+              <a class="btn btn-glass" href="mailto:yogeshsingh9235@gmail.com?subject=Website%20Inquiry%20-%20UV%20Web%20Studio">Gmail</a>
+              <a class="btn btn-glass" href="tel:+919235892993">Call</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        <a href="#top" class="brand">
+          <span class="brand-text">
+            <span class="brand-uv">UV</span>
+            <span class="brand-studio">Web Studio</span>
+          </span>
+        </a>
+        <p class="footer-note">
+          &#128222; +91 92358 92993 &nbsp;·&nbsp; &#9993; <a href="mailto:yogeshsingh9235@gmail.com" style="color:var(--cyan); text-decoration:none;">yogeshsingh9235@gmail.com</a>
+        </p>
+      </div>
+      <div class="footer-actions">
+        <button class="btn btn-admin-lock btn-sm" onclick="openAdmin()">&#128274; Admin Panel</button>
+        <a class="btn btn-glass btn-sm" href="mailto:yogeshsingh9235@gmail.com">Email Us</a>
+        <a class="btn btn-wa btn-sm" id="footerWaBtn" href="#" target="_blank" rel="noopener">WhatsApp</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MOBILE STICKY BAR -->
+  <div class="mobile-bar">
+    <a class="btn btn-glass" href="tel:+919235892993">Call</a>
+    <button class="btn btn-gold" onclick="openBookingModal()">Book</button>
+    <a class="btn btn-wa" id="mobileWaBtn" href="#" target="_blank" rel="noopener">WhatsApp</a>
+  </div>
+
+  <!-- QUICK BOOKING MODAL -->
+  <div class="modal-backdrop" id="bookingModal" onclick="if(event.target===this) closeBookingModal()">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeBookingModal()" aria-label="Close">×</button>
+      <h3 style="font-family:'Syne',sans-serif; font-size:1.35rem;">Quick Slot Book Karo</h3>
+      <p style="font-size:0.86rem; color:var(--muted); margin:6px 0 16px;">Booking seedha Gmail alert, Admin panel &amp; WhatsApp confirmation par jayegi.</p>
+      <form class="form-grid" id="modalBookingForm">
+        <input class="text-input" id="mName" type="text" placeholder="Aapka Naam *" required />
+        <input class="text-input" id="mPhone" type="tel" placeholder="WhatsApp Number (10 digit) *" maxlength="14" required />
+        <select class="select-input" id="mBiz">
+          <option value="Cafe / Restaurant">Cafe / Restaurant</option>
+          <option value="Villa / Real Estate / Interior">Villa / Real Estate / Interior</option>
+          <option value="Luxury Product / Online Brand">Luxury Product / Online Brand</option>
+          <option value="Clinic / Salon / Coaching">Clinic / Salon / Coaching</option>
+          <option value="Creative Studio / Custom Website">Creative Studio / Custom Website</option>
+        </select>
+        <div class="input-row">
+          <input class="text-input" id="mDate" type="date" required />
+          <select class="select-input" id="mSlot">
+            <option value="Morning (10 AM - 1 PM)">Morning (10 AM - 1 PM)</option>
+            <option value="Afternoon (2 PM - 5 PM)">Afternoon (2 PM - 5 PM)</option>
+            <option value="Evening (6 PM - 9 PM)">Evening (6 PM - 9 PM)</option>
+          </select>
+        </div>
+        <button class="btn btn-aurora" type="submit" id="mSubmitBtn" style="width:100%;">Confirm Booking →</button>
+      </form>
+      <div class="book-success" id="modalBookSuccess"></div>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX MODAL -->
+  <div class="modal-backdrop" id="lightbox" onclick="if(event.target===this) closeLightbox()">
+    <div class="lightbox-box">
+      <button class="modal-close" onclick="closeLightbox()" aria-label="Close">×</button>
+      <div class="crop-frame lightbox-media"><img id="lbImg" src="" alt="Preview" /></div>
+      <div class="lightbox-bar">
+        <div>
+          <strong id="lbTitle" style="font-family:'Syne',sans-serif;"></strong>
+          <div id="lbSub" style="font-size:0.82rem; color:var(--muted);"></div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-glass btn-sm" onclick="stepLightbox(-1)">←</button>
+          <button class="btn btn-glass btn-sm" onclick="stepLightbox(1)">→</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PRIVATE ADMIN LOGIN & BOOKING DASHBOARD ===== -->
+  <div class="modal-backdrop" id="adminModal" onclick="if(event.target===this) closeAdmin()">
+    <div class="modal-card" id="adminCard">
+      <button class="modal-close" onclick="closeAdmin()" aria-label="Close">×</button>
+
+      <!-- Login View -->
+      <div id="adminLoginView">
+        <span class="eyebrow" style="margin-bottom:8px;">Owner Only</span>
+        <h3 style="font-family:'Syne',sans-serif; font-size:1.4rem;">UV Web Studio Admin Login</h3>
+        <p style="font-size:0.85rem; color:var(--muted); margin:6px 0 18px;">Sirf owner ke liye — bookings, client numbers &amp; WhatsApp follow-up dashboard.</p>
+        <form class="form-grid" onsubmit="handleAdminLogin(event)">
+          <input class="text-input" id="admUser" type="text" placeholder="Admin ID" autocomplete="username" required />
+          <input class="text-input" id="admPass" type="password" placeholder="Password" autocomplete="current-password" required />
+          <button class="btn btn-gold" type="submit" style="width:100%;">Unlock Dashboard &#128275;</button>
+        </form>
+        <div class="login-err" id="loginErr">Galat ID ya Password! Dobara check karo.</div>
+        <p style="font-size:0.75rem; color:var(--muted); margin-top:14px;">
+          Alerts Email: <span style="color:var(--cyan);">yogeshsingh9235@gmail.com</span>
+        </p>
+      </div>
+
+      <!-- Dashboard View -->
+      <div id="adminDashView" style="display:none;">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; padding-right:36px;">
+          <div>
+            <span class="eyebrow" style="margin-bottom:4px;">Private Dashboard</span>
+            <h3 style="font-family:'Syne',sans-serif; font-size:1.38rem;">All Bookings &amp; Client Numbers</h3>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button class="btn btn-glass btn-sm" onclick="refreshBookings()">&#8635; Refresh</button>
+            <button class="btn btn-glass btn-sm" onclick="exportBookingsCSV()">&#8681; CSV</button>
+            <button class="btn btn-danger btn-sm" onclick="adminLogout()">Logout</button>
+          </div>
+        </div>
+
+        <div class="admin-mode-note" id="cloudNote"></div>
+
+        <div class="admin-stats">
+          <div class="stat-tile"><strong id="stTotal">0</strong><span>Total Bookings</span></div>
+          <div class="stat-tile"><strong id="stNew" style="color:var(--magenta);">0</strong><span>New Leads</span></div>
+          <div class="stat-tile"><strong id="stContacted" style="color:var(--gold);">0</strong><span>Contacted</span></div>
+          <div class="stat-tile"><strong id="stConfirmed" style="color:var(--emerald);">0</strong><span>Confirmed</span></div>
+        </div>
+
+        <div class="admin-toolbar">
+          <input class="text-input" id="admSearch" type="text" placeholder="Search name, mobile number, business..." style="max-width:340px;" oninput="renderBookings()" />
+          <div class="chip-group" id="admFilters">
+            <button class="chip-toggle selected" data-f="ALL">All</button>
+            <button class="chip-toggle" data-f="New">New</button>
+            <button class="chip-toggle" data-f="Contacted">Contacted</button>
+            <button class="chip-toggle" data-f="Confirmed">Confirmed</button>
+            <button class="chip-toggle" data-f="Closed">Closed</button>
+          </div>
+        </div>
+
+        <div class="booking-list" id="bookingList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       CONFIG — Sirf yahan apne details / free Google Sheet API URL badlo
+       ===================================================================== */
+    const CONFIG = {
+      brand: "UV Web Studio",
+      whatsapp: "919235892993",
+      email: "yogeshsingh9235@gmail.com",
+      // Optional FREE Google Apps Script Web App URL (paste karke sab phone ka data ek jagah sync hoga!)
+      cloudApiUrl: "https://script.google.com/macros/s/AKfycbyKl4wWqxd822LIXDOIeqhc7j9vS0Mi9XASviKUXkYlRbFYLCwAFSAVX1BcC3XGmykP/exec",
+      // Optional FormSubmit email endpoint (automatically emails yogeshsingh9235@gmail.com on new bookings)
+      formSubmitUrl: "https://formsubmit.co/ajax/yogeshsingh9235@gmail.com",
+      // SHA-256 hashes (ID & Password — never plaintext inside source)
+      adminIdHash: "8db1b3645b5aa8e42025b36a8257f741d81f3bae6ed0542dfd76e973ad55ad0e",
+      adminPassHash: "082f96bbd04fb2da47d402d859fd40fea4c5b8940ada8c5f3b145698f110c862",
+      storageKey: "uv_web_studio_bookings_v2",
+      images: {
+        cafe: "cafe.png",
+        interior: "interior.png",
+        brand: "brand.png",
+        studio: "studio.png"
+      }
+    };
+
+    const waLink = (phone, text) =>
+      `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+
+    const escapeHtml = (str) => String(str ?? "").replace(/[&<>"']/g, (m) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[m]));
+
+    // Default date = today
+    const todayStr = new Date().toISOString().split("T")[0];
+    ["fDate", "mDate"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) { el.value = todayStr; el.min = todayStr; }
+    });
+
+    // Base WhatsApp buttons
+    const hiMsg = `Namaste ${CONFIG.brand}! Mujhe aapki vibrant animated website pasand aayi. Apne project ke baare me baat karni hai.`;
+    ["navWaBtn", "footerWaBtn", "mobileWaBtn"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.href = waLink(CONFIG.whatsapp, hiMsg);
+    });
+
+    /* =====================================================================
+       PURE-JS SHA-256 FALLBACK (Works on both HTTPS GitHub Pages & file://)
+       ===================================================================== */
+    async function sha256Hex(msg) {
+      if (window.crypto && window.crypto.subtle) {
+        const buf = new TextEncoder().encode(msg);
+        const hash = await crypto.subtle.digest("SHA-256", buf);
+        return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, "0")).join("");
+      }
+      // Minimal compact SHA-256 fallback for non-secure origins
+      const rr = (n, x) => (x >>> n) | (x << (32 - n));
+      const K = [
+        0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+        0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+        0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+        0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+        0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+        0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+        0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+        0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+      ];
+      let H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+      const bytes = new TextEncoder().encode(msg);
+      const l = bytes.length;
+      const bitLen = l * 8;
+      const padLen = ((l + 9 + 63) & ~63);
+      const buf = new Uint8Array(padLen);
+      buf.set(bytes);
+      buf[l] = 0x80;
+      const dv = new DataView(buf.buffer);
+      dv.setUint32(padLen - 4, bitLen, false);
+      const w = new Uint32Array(64);
+      for (let i = 0; i < padLen; i += 64) {
+        for (let t = 0; t < 16; t++) w[t] = dv.getUint32(i + t * 4, false);
+        for (let t = 16; t < 64; t++) {
+          const s0 = rr(7, w[t-15]) ^ rr(18, w[t-15]) ^ (w[t-15] >>> 3);
+          const s1 = rr(17, w[t-2]) ^ rr(19, w[t-2]) ^ (w[t-2] >>> 10);
+          w[t] = (w[t-16] + s0 + w[t-7] + s1) >>> 0;
+        }
+        let [a,b,c,d,e,f,g,h] = H;
+        for (let t = 0; t < 64; t++) {
+          const S1 = rr(6,e) ^ rr(11,e) ^ rr(25,e);
+          const ch = (e & f) ^ (~e & g);
+          const t1 = (h + S1 + ch + K[t] + w[t]) >>> 0;
+          const S0 = rr(2,a) ^ rr(13,a) ^ rr(22,a);
+          const maj = (a & b) ^ (a & c) ^ (b & c);
+          const t2 = (S0 + maj) >>> 0;
+          h = g; g = f; f = e; e = (d + t1) >>> 0;
+          d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+        }
+        H = H.map((v, idx) => (v + [a,b,c,d,e,f,g,h][idx]) >>> 0);
+      }
+      return H.map((v) => v.toString(16).padStart(8, "0")).join("");
+    }
+
+    /* =====================================================================
+       GLOBAL SCROLL SPINE, PROGRESS BAR, NAVBAR & TIMELINE ORB
+       ===================================================================== */
+    const progressBar = document.getElementById("progressBar");
+    const railFill = document.getElementById("railFill");
+    const railComet = document.getElementById("railComet");
+    const navbar = document.getElementById("navbar");
+    const heroSection = document.getElementById("top");
+    const heroDock = document.getElementById("heroDock");
+    const heroWarpTag = document.getElementById("heroWarpTag");
+    const bridgeOrb = document.getElementById("bridgeOrb");
+    const timeline = document.getElementById("timeline");
+    const tFill = document.getElementById("tFill");
+    const tOrb = document.getElementById("tOrb");
+    const tRows = [...document.querySelectorAll(".t-row")];
+
+    let heroScrollP = 0;
+
+    function onGlobalScroll() {
+      const sy = window.scrollY;
+      const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const pct = Math.min(100, Math.max(0, (sy / maxS) * 100));
+      progressBar.style.width = `${pct}%`;
+      railFill.style.height = `${pct}%`;
+      railComet.style.top = `${pct}%`;
+      navbar.classList.toggle("scrolled", sy > 45);
+
+      // Hero scroll warp progress (0 -> 1)
+      const hRect = heroSection.getBoundingClientRect();
+      const hTotal = Math.max(1, heroSection.offsetHeight - window.innerHeight);
+      heroScrollP = Math.min(1, Math.max(0, -hRect.top / hTotal));
+
+      // Gently slide dock out during heavy warp
+      const dockFade = heroScrollP < 0.45 ? 1 : Math.max(0.2, 1 - (heroScrollP - 0.45) / 0.55);
+      heroDock.style.opacity = dockFade.toFixed(2);
+      heroDock.style.transform = `translate(-50%, ${(heroScrollP * 26).toFixed(1)}px)`;
+      heroWarpTag.style.opacity = heroScrollP > 0.2 && heroScrollP < 0.92
+        ? Math.sin(((heroScrollP - 0.2) / 0.72) * Math.PI).toFixed(2)
+        : "0";
+
+      // Falling energy bridge orb
+      const bY = Math.min(130, Math.max(0, heroScrollP * 130));
+      bridgeOrb.style.transform = `translate(-50%, ${bY}px) scale(${1 + heroScrollP * 0.25})`;
+
+      // Journey timeline glowing orb tracking viewport center
+      if (timeline) {
+        const tr = timeline.getBoundingClientRect();
+        const vh = window.innerHeight;
+        const tp = Math.min(1, Math.max(0, (vh * 0.62 - tr.top) / Math.max(1, tr.height)));
+        tFill.style.height = `${(tp * 100).toFixed(1)}%`;
+        tOrb.style.top = `${(tp * 100).toFixed(1)}%`;
+        tRows.forEach((row, idx) => {
+          const threshold = (idx + 0.35) / tRows.length;
+          row.classList.toggle("lit", tp >= threshold * 0.92);
+        });
+      }
+    }
+    window.addEventListener("scroll", onGlobalScroll, { passive: true });
+    onGlobalScroll();
+
+    /* =====================================================================
+       HERO 60FPS VIBRANT 3D CANVAS (ALWAYS LIVE + SCROLL WARP ZOOM!)
+       ===================================================================== */
+    (() => {
+      const canvas = document.getElementById("heroCanvas");
+      const ctx = canvas.getContext("2d");
+      let W = 0, H = 0, DPR = 1;
+      const isMobile = () => window.innerWidth < 680;
+
+      let ptrX = 0, ptrY = 0, targetPtrX = 0, targetPtrY = 0;
+      let t = 0;
+
+      function resize() {
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        W = canvas.clientWidth = window.innerWidth;
+        H = canvas.clientHeight = window.innerHeight;
+        canvas.width = Math.floor(W * DPR);
+        canvas.height = Math.floor(H * DPR);
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      }
+      window.addEventListener("resize", resize);
+      resize();
+
+      // Pointer / touch interactivity
+      canvas.addEventListener("pointermove", (e) => {
+        targetPtrX = (e.clientX / W - 0.5) * 1.4;
+        targetPtrY = (e.clientY / H - 0.5) * 1.1;
+      });
+      canvas.addEventListener("pointerleave", () => { targetPtrX = 0; targetPtrY = 0; });
+
+      // Click / tap sparks burst!
+      const bursts = [];
+      canvas.addEventListener("pointerdown", (e) => {
+        const bx = e.clientX, by = e.clientY;
+        const hues = [185, 290, 330, 45, 155];
+        for (let i = 0; i < 24; i++) {
+          const ang = (Math.PI * 2 * i) / 24 + Math.random() * 0.25;
+          const spd = 2.2 + Math.random() * 4.6;
+          bursts.push({
+            x: bx, y: by,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            life: 1,
+            hue: hues[i % hues.length],
+            r: 2.5 + Math.random() * 3
+          });
+        }
+      });
+
+      // 3D Fibonacci glowing sphere dots
+      const N = isMobile() ? 110 : 180;
+      const golden = Math.PI * (3 - Math.sqrt(5));
+      const spherePts = [];
+      for (let i = 0; i < N; i++) {
+        const y = 1 - (i / (N - 1)) * 2;
+        const rad = Math.sqrt(1 - y * y);
+        const theta = golden * i;
+        spherePts.push({
+          x: Math.cos(theta) * rad,
+          y,
+          z: Math.sin(theta) * rad,
+          hue: (i / N) * 360
+        });
+      }
+
+      // 5 Vibrant interlocking gyroscopic rings
+      const rings = [
+        { rx: 0.35, ry: 0.1, rz: 0.0, spd: 0.9, radMult: 1.32, hue: 185, beads: 3 },
+        { rx: 1.05, ry: 0.45, rz: 0.2, spd: -0.75, radMult: 1.48, hue: 325, beads: 3 },
+        { rx: 0.65, ry: -0.78, rz: 0.4, spd: 0.65, radMult: 1.66, hue: 270, beads: 4 },
+        { rx: -0.5, ry: 1.1, rz: 0.1, spd: 1.12, radMult: 1.18, hue: 46, beads: 2 },
+        { rx: 1.35, ry: -0.25, rz: -0.35, spd: -0.55, radMult: 1.88, hue: 155, beads: 3 }
+      ];
+
+      // Ambient colorful stars flying towards viewer
+      const starCount = isMobile() ? 65 : 120;
+      const stars = Array.from({ length: starCount }, () => ({
+        x: (Math.random() - 0.5) * 2,
+        y: (Math.random() - 0.5) * 2,
+        z: Math.random() * 1.6 + 0.2,
+        hue: [185, 275, 328, 45, 155][Math.floor(Math.random() * 5)]
+      }));
+
+      function rot3D(x, y, z, ax, ay) {
+        // Rotate Y then X
+        const cy = Math.cos(ay), sy = Math.sin(ay);
+        const x1 = x * cy - z * sy;
+        const z1 = x * sy + z * cy;
+        const cx = Math.cos(ax), sx = Math.sin(ax);
+        const y2 = y * cx - z1 * sx;
+        const z2 = y * sx + z1 * cx;
+        return [x1, y2, z2];
+      }
+
+      let rafHero;
+      let heroRunning = true;
+      function frame() {
+        t += 0.014;
+        ptrX += (targetPtrX - ptrX) * 0.07;
+        ptrY += (targetPtrY - ptrY) * 0.07;
+
+        const warp = heroScrollP; // 0 -> 1 scroll zoom!
+        const cx = W * 0.5;
+        const cy = H * (isMobile() ? 0.43 : 0.46);
+        const baseR = Math.min(W, H) * (isMobile() ? 0.23 : 0.21);
+        const camZoom = 1 + warp * 2.4;
+
+        // Soft glowing trail clear (vibrant deep indigo, NOT flat black!)
+        ctx.fillStyle = "rgba(8, 5, 28, 0.28)";
+        ctx.fillRect(0, 0, W, H);
+
+        // Central luminous nebula aura pulse
+        const auraR = baseR * (2.6 + Math.sin(t * 1.6) * 0.2 + warp * 1.4);
+        const hueShift = (t * 28 + warp * 140) % 360;
+        const ag = ctx.createRadialGradient(cx, cy, baseR * 0.1, cx, cy, auraR);
+        ag.addColorStop(0, `hsla(${(190 + hueShift) % 360}, 100%, 62%, 0.42)`);
+        ag.addColorStop(0.32, `hsla(${(290 + hueShift) % 360}, 95%, 56%, 0.28)`);
+        ag.addColorStop(0.62, `hsla(${(335 + hueShift) % 360}, 95%, 52%, 0.14)`);
+        ag.addColorStop(1, "rgba(8,5,28,0)");
+        ctx.fillStyle = ag;
+        ctx.fillRect(0, 0, W, H);
+
+        // Flying warp stars (accelerate massively on scroll!)
+        const starSpeed = 0.006 + warp * 0.045;
+        for (const s of stars) {
+          s.z -= starSpeed;
+          if (s.z <= 0.08) {
+            s.x = (Math.random() - 0.5) * 2;
+            s.y = (Math.random() - 0.5) * 2;
+            s.z = 1.65;
+          }
+          const k = (Math.min(W, H) * 0.55) / s.z;
+          const sx = cx + s.x * k;
+          const sy = cy + s.y * k;
+          const prevK = (Math.min(W, H) * 0.55) / (s.z + starSpeed * 3.8);
+          const px = cx + s.x * prevK;
+          const py = cy + s.y * prevK;
+          const alpha = Math.min(1, (1.7 - s.z) * 0.85);
+          ctx.strokeStyle = `hsla(${(s.hue + hueShift * 0.4) % 360}, 100%, 72%, ${alpha})`;
+          ctx.lineWidth = Math.max(1, (1.8 - s.z) * (1.2 + warp * 1.4));
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.lineTo(sx, sy);
+          ctx.stroke();
+        }
+
+        // Draw 5 glowing 3D gyroscopic orbital rings
+        const ringSegs = isMobile() ? 58 : 76;
+        for (const r of rings) {
+          const radius = baseR * r.radMult * (1 + warp * 0.65);
+          const ax = r.rx + t * r.spd * 0.38 + ptrY * 0.7;
+          const ay = r.ry + t * r.spd * 0.52 + ptrX * 0.8 + warp * 1.2;
+          const cHue = (r.hue + t * 24 + warp * 120) % 360;
+
+          ctx.beginPath();
+          for (let i = 0; i <= ringSegs; i++) {
+            const ang = (i / ringSegs) * Math.PI * 2;
+            const x0 = Math.cos(ang) * radius;
+            const y0 = Math.sin(ang) * radius;
+            const [xr, yr, zr] = rot3D(x0, y0, 0, ax, ay);
+            const fov = 560 * camZoom;
+            const scale = fov / Math.max(140, fov + zr);
+            const sx = cx + xr * scale;
+            const sy = cy + yr * scale;
+            if (i === 0) ctx.moveTo(sx, sy);
+            else ctx.lineTo(sx, sy);
+          }
+          ctx.strokeStyle = `hsla(${cHue}, 100%, 64%, ${0.66 - warp * 0.14})`;
+          ctx.lineWidth = isMobile() ? 2.4 : 3.1;
+          ctx.shadowColor = `hsl(${cHue}, 100%, 62%)`;
+          ctx.shadowBlur = 16;
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+
+          // Bright orbiting energy beads riding each ring
+          for (let b = 0; b < r.beads; b++) {
+            const ang = t * r.spd * 1.45 + (b * Math.PI * 2) / r.beads;
+            const [xr, yr, zr] = rot3D(Math.cos(ang) * radius, Math.sin(ang) * radius, 0, ax, ay);
+            const fov = 560 * camZoom;
+            const scale = fov / Math.max(140, fov + zr);
+            const sx = cx + xr * scale;
+            const sy = cy + yr * scale;
+            const br = Math.max(2.5, (isMobile() ? 4.4 : 5.6) * scale);
+            ctx.beginPath();
+            ctx.arc(sx, sy, br, 0, Math.PI * 2);
+            ctx.fillStyle = "#ffffff";
+            ctx.shadowColor = `hsl(${cHue}, 100%, 68%)`;
+            ctx.shadowBlur = 18;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+          }
+        }
+
+        // Draw breathing 3D Fibonacci glowing plasma sphere + constellation links
+        const proj = [];
+        const breathe = 1 + Math.sin(t * 2.4) * 0.08 + warp * 0.9;
+        const spAx = t * 0.35 + ptrY * 0.8;
+        const spAy = t * 0.58 + ptrX * 0.9;
+        for (let i = 0; i < spherePts.length; i++) {
+          const p = spherePts[i];
+          const wave = 1 + Math.sin(t * 3 + i * 0.45) * 0.09;
+          const pr = baseR * 0.86 * breathe * wave;
+          const [xr, yr, zr] = rot3D(p.x * pr, p.y * pr, p.z * pr, spAx, spAy);
+          const fov = 520;
+          const scale = fov / Math.max(140, fov + zr);
+          proj.push({
+            x: cx + xr * scale,
+            y: cy + yr * scale,
+            z: zr,
+            s: scale,
+            hue: (p.hue + t * 48 + warp * 150) % 360
+          });
+        }
+
+        // Connect neighboring dots for crisp futuristic mesh feel
+        const maxLinkDist = isMobile() ? 38 : 48;
+        ctx.lineWidth = 1;
+        for (let i = 0; i < proj.length; i++) {
+          const a = proj[i];
+          if (a.z > baseR * 0.35) continue;
+          for (let j = i + 1; j < i + 6 && j < proj.length; j++) {
+            const b = proj[j];
+            const dx = a.x - b.x, dy = a.y - b.y;
+            const d2 = dx * dx + dy * dy;
+            if (d2 < maxLinkDist * maxLinkDist) {
+              const al = (1 - Math.sqrt(d2) / maxLinkDist) * 0.45;
+              ctx.strokeStyle = `hsla(${a.hue}, 100%, 70%, ${al})`;
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              ctx.stroke();
+            }
+          }
+        }
+
+        // Depth-sorted luminous dots
+        proj.sort((a, b) => b.z - a.z);
+        for (const pt of proj) {
+          const alpha = Math.min(1, Math.max(0.28, (baseR * 1.1 - pt.z) / (baseR * 2)));
+          const rad = Math.max(1.6, 3.1 * pt.s * (1 + warp * 0.28));
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, rad, 0, Math.PI * 2);
+          ctx.fillStyle = `hsla(${pt.hue}, 100%, 72%, ${alpha})`;
+          ctx.fill();
+        }
+
+        // Glowing hot inner core jewel
+        const coreR = baseR * (0.28 + Math.sin(t * 3.1) * 0.04);
+        const cg = ctx.createRadialGradient(cx, cy, 2, cx, cy, coreR * 2.1);
+        cg.addColorStop(0, "rgba(255,255,255,0.95)");
+        cg.addColorStop(0.28, `hsla(${(190 + hueShift) % 360}, 100%, 66%, 0.85)`);
+        cg.addColorStop(0.65, `hsla(${(320 + hueShift) % 360}, 100%, 58%, 0.35)`);
+        cg.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.fillStyle = cg;
+        ctx.beginPath();
+        ctx.arc(cx, cy, coreR * 2.1, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Tap / click burst particles
+        for (let i = bursts.length - 1; i >= 0; i--) {
+          const bp = bursts[i];
+          bp.x += bp.vx;
+          bp.y += bp.vy;
+          bp.vx *= 0.96;
+          bp.vy *= 0.96;
+          bp.life -= 0.024;
+          if (bp.life <= 0) { bursts.splice(i, 1); continue; }
+          ctx.beginPath();
+          ctx.arc(bp.x, bp.y, bp.r * bp.life, 0, Math.PI * 2);
+          ctx.fillStyle = `hsla(${bp.hue}, 100%, 72%, ${bp.life})`;
+          ctx.shadowColor = `hsl(${bp.hue}, 100%, 65%)`;
+          ctx.shadowBlur = 12;
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        }
+
+        if (heroRunning) rafHero = requestAnimationFrame(frame);
+      }
+      frame();
+      // Pause cleanly if tab hidden
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) { heroRunning = false; cancelAnimationFrame(rafHero); }
+        else if (!heroRunning) { heroRunning = true; frame(); }
+      });
+    })();
+
+    /* =====================================================================
+       MOTION LAB DEMOS (Paused offscreen via IntersectionObserver for 60fps!)
+       ===================================================================== */
+    const activeCanvases = new Map();
+    const labObserver = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        activeCanvases.set(en.target.id, en.isIntersecting);
+      });
+    }, { threshold: 0.05 });
+
+    // Demo 1: Interactive Magnetic Particle Galaxy
+    (() => {
+      const c = document.getElementById("particleLab");
+      const ctx = c.getContext("2d");
+      labObserver.observe(c);
+      let W = 0, H = 0, mx = -999, my = -999;
+      function fit() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = c.clientWidth || 400; H = c.clientHeight || 260;
+        c.width = W * dpr; c.height = H * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener("resize", fit); fit();
+      const hues = [185, 275, 328, 46, 155];
+      const pts = Array.from({ length: 42 }, (_, i) => ({
+        x: Math.random() * W, y: Math.random() * H,
+        vx: (Math.random() - 0.5) * 1.6, vy: (Math.random() - 0.5) * 1.6,
+        hue: hues[i % hues.length], r: 2.6 + Math.random() * 2.2
+      }));
+      c.addEventListener("pointermove", (e) => {
+        const r = c.getBoundingClientRect();
+        mx = e.clientX - r.left; my = e.clientY - r.top;
+      });
+      c.addEventListener("pointerleave", () => { mx = -999; my = -999; });
+      function draw() {
+        if (activeCanvases.get("particleLab") !== false) {
+          ctx.fillStyle = "rgba(8, 5, 28, 0.32)";
+          ctx.fillRect(0, 0, W, H);
+          for (let i = 0; i < pts.length; i++) {
+            const p = pts[i];
+            if (mx > 0) {
+              const dx = mx - p.x, dy = my - p.y;
+              const d = Math.hypot(dx, dy);
+              if (d < 130 && d > 1) { p.vx += (dx / d) * 0.14; p.vy += (dy / d) * 0.14; }
+            }
+            p.x += p.vx; p.y += p.vy;
+            p.vx *= 0.992; p.vy *= 0.992;
+            if (p.x < 0 || p.x > W) p.vx *= -1;
+            if (p.y < 0 || p.y > H) p.vy *= -1;
+            p.x = Math.max(0, Math.min(W, p.x));
+            p.y = Math.max(0, Math.min(H, p.y));
+            for (let j = i + 1; j < pts.length; j++) {
+              const q = pts[j];
+              const d = Math.hypot(p.x - q.x, p.y - q.y);
+              if (d < 92) {
+                ctx.strokeStyle = `hsla(${p.hue}, 100%, 66%, ${(1 - d / 92) * 0.7})`;
+                ctx.lineWidth = 1.25;
+                ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+              }
+            }
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = `hsl(${p.hue}, 100%, 72%)`;
+            ctx.shadowColor = `hsl(${p.hue}, 100%, 62%)`;
+            ctx.shadowBlur = 10; ctx.fill(); ctx.shadowBlur = 0;
+          }
+        }
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
+    // Demo 2: Interactive Holographic 3D Card tilt override
+    (() => {
+      const stage = document.getElementById("holoStage");
+      const card = document.getElementById("holoCard");
+      stage.addEventListener("pointermove", (e) => {
+        const r = stage.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width - 0.5;
+        const py = (e.clientY - r.top) / r.height - 0.5;
+        card.style.animation = "none";
+        card.style.transform = `rotateX(${(-py * 34).toFixed(1)}deg) rotateY(${(px * 38).toFixed(1)}deg) scale(1.06)`;
+      });
+      stage.addEventListener("pointerleave", () => {
+        card.style.animation = "holoFloat 5s ease-in-out infinite";
+      });
+    })();
+
+    // Demo 3: Liquid Neon Plasma Waves
+    (() => {
+      const c = document.getElementById("waveLab");
+      const ctx = c.getContext("2d");
+      labObserver.observe(c);
+      let W = 0, H = 0, t = 0;
+      function fit() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = c.clientWidth || 400; H = c.clientHeight || 260;
+        c.width = W * dpr; c.height = H * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener("resize", fit); fit();
+      const waves = [
+        { hue: 185, amp: 32, freq: 0.016, spd: 2.2, yOff: 0.52 },
+        { hue: 280, amp: 28, freq: 0.022, spd: -1.8, yOff: 0.55 },
+        { hue: 332, amp: 34, freq: 0.013, spd: 2.8, yOff: 0.58 },
+        { hue: 46, amp: 22, freq: 0.026, spd: 3.1, yOff: 0.62 }
+      ];
+      function draw() {
+        t += 0.022;
+        if (activeCanvases.get("waveLab") !== false) {
+          ctx.clearRect(0, 0, W, H);
+          const bg = ctx.createLinearGradient(0, 0, W, H);
+          bg.addColorStop(0, "#100836"); bg.addColorStop(1, "#1e0936");
+          ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+          for (const w of waves) {
+            ctx.beginPath();
+            for (let x = 0; x <= W; x += 6) {
+              const y = H * w.yOff + Math.sin(x * w.freq + t * w.spd) * w.amp + Math.cos(x * 0.01 - t) * 14;
+              if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath();
+            ctx.fillStyle = `hsla(${w.hue}, 100%, 58%, 0.22)`;
+            ctx.fill();
+            ctx.strokeStyle = `hsla(${w.hue}, 100%, 72%, 0.92)`;
+            ctx.lineWidth = 2.6;
+            ctx.stroke();
+          }
+        }
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
+    // Demo 4: 3D Hyperspace Warp Tunnel with 1-tap theme switch
+    (() => {
+      const c = document.getElementById("tunnelLab");
+      const ctx = c.getContext("2d");
+      labObserver.observe(c);
+      let W = 0, H = 0, t = 0;
+      const themes = {
+        aurora: [185, 275, 325, 155],
+        gold: [38, 48, 22, 55],
+        pink: [322, 290, 345, 195]
+      };
+      let activeTheme = "aurora";
+      function fit() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = c.clientWidth || 400; H = c.clientHeight || 260;
+        c.width = W * dpr; c.height = H * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener("resize", fit); fit();
+      document.querySelectorAll("#tunnelThemes .theme-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#tunnelThemes .theme-pill").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          activeTheme = btn.dataset.theme;
+        });
+      });
+      function draw() {
+        t += 0.025;
+        if (activeCanvases.get("tunnelLab") !== false) {
+          ctx.fillStyle = "rgba(8, 5, 28, 0.34)";
+          ctx.fillRect(0, 0, W, H);
+          const cx = W / 2, cy = H / 2;
+          const palette = themes[activeTheme];
+          for (let i = 0; i < 14; i++) {
+            const p = ((t * 0.48 + i / 14) % 1);
+            const sz = Math.pow(p, 2.2) * Math.max(W, H) * 0.85;
+            const rot = t * 0.6 + p * 2.2;
+            const hue = palette[i % palette.length];
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(rot);
+            ctx.strokeStyle = `hsla(${hue}, 100%, 66%, ${Math.sin(p * Math.PI) * 0.95})`;
+            ctx.lineWidth = 1.5 + p * 3.5;
+            ctx.shadowColor = `hsl(${hue}, 100%, 64%)`;
+            ctx.shadowBlur = 12;
+            // Draw glowing hexagon ring
+            ctx.beginPath();
+            for (let s = 0; s <= 6; s++) {
+              const a = (s / 6) * Math.PI * 2;
+              const x = Math.cos(a) * sz;
+              const y = Math.sin(a) * sz;
+              if (s === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
+    /* =====================================================================
+       BUSINESS SWITCHER + GALLERY + LIGHTBOX
+       ===================================================================== */
+    const BIZ_DATA = {
+      cafe: {
+        badge: "Cafe & Food",
+        img: CONFIG.images.cafe,
+        title: "Warm Visuals, Digital Menu & Direct Table Booking",
+        desc: "Premium cafe aur restaurant websites jahan glowing visuals, digital menu cards aur 1-tap WhatsApp booking milti hai.",
+        features: [
+          "Live animated product spotlight hero",
+          "Mobile-ready digital menu cards",
+          "Instant table & order booking on WhatsApp",
+          "Location map, timings & review slider"
+        ]
+      },
+      interior: {
+        badge: "Villa & Interior",
+        img: CONFIG.images.interior,
+        title: "Luxury Space Tours That Convert High-Budget Clients",
+        desc: "Architects, builders aur interior firms ke liye dark aurora showcase jahan har room cinematic feel deta hai.",
+        features: [
+          "Interactive Before/After room drag slider",
+          "Full-screen project gallery lightbox",
+          "Site-visit appointment booking + Gmail alert",
+          "Instant quote request builder"
+        ]
+      },
+      brand: {
+        badge: "Product & Perfume",
+        img: CONFIG.images.brand,
+        title: "Flagship Launch Feel For Any Online Brand",
+        desc: "Perfume, watch, jewellery ya fashion brands ke liye — scroll storytelling jo seedha WhatsApp order me badle.",
+        features: [
+          "3D glowing spotlight product showcase",
+          "Holographic interactive feature cards",
+          "Direct WhatsApp order builder",
+          "Mobile sticky inquiry bar"
+        ]
+      },
+      studio: {
+        badge: "Studio & Tech",
+        img: CONFIG.images.studio,
+        title: "Futuristic Portfolio That Wins Instant Trust",
+        desc: "Studios, agencies, clinics aur modern service businesses ke liye jo pehli nazar me premium dikhna chahte hain.",
+        features: [
+          "60fps live canvas & neon aurora theme",
+          "Private booking Admin Dashboard",
+          "WhatsApp + Gmail dual lead notification",
+          "Custom domain deployment ready"
+        ]
+      }
+    };
+
+    const swCard = document.getElementById("switcherCard");
+    function renderBiz(key) {
+      const d = BIZ_DATA[key];
+      swCard.style.opacity = "0.4";
+      setTimeout(() => {
+        document.getElementById("swBadge").textContent = d.badge;
+        const img = document.getElementById("swImg");
+        img.style.opacity = "1"; img.src = d.img; img.alt = d.badge;
+        document.getElementById("swTitle").textContent = d.title;
+        document.getElementById("swDesc").textContent = d.desc;
+        document.getElementById("swList").innerHTML = d.features
+          .map((f) => `<li><span class="feat-check">&#10003;</span>${f}</li>`).join("");
+        document.getElementById("swWaBtn").href = waLink(
+          CONFIG.whatsapp,
+          `Namaste ${CONFIG.brand}! Mujhe "${d.badge}" jaisi live animated website banwani hai.`
+        );
+        swCard.style.opacity = "1";
+      }, 130);
+    }
+    renderBiz("cafe");
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderBiz(btn.dataset.tab);
+      });
+    });
+
+    const GALLERY_ITEMS = [
+      { img: CONFIG.images.studio, title: "Futuristic Liquid Ribbon", sub: "Studio, Tech & Agency Theme" },
+      { img: CONFIG.images.interior, title: "Night Infinity Villa", sub: "Real Estate & Interior Showcase" },
+      { img: CONFIG.images.cafe, title: "Golden Espresso Spotlight", sub: "Cafe, Bakery & Hospitality" },
+      { img: CONFIG.images.brand, title: "Sculptural Crystal Bottle", sub: "Luxury D2C Product Launch" }
+    ];
+    document.getElementById("galleryGrid").innerHTML = GALLERY_ITEMS.map((item, i) => `
+      <div class="neon-frame reveal gallery-card" onclick="openLightbox(${i})">
+        <div class="neon-inner crop-frame gallery-item">
+          <img src="${item.img}" alt="${item.title}" loading="lazy" onerror="this.style.opacity='0'" />
+          <div class="gallery-cap">
+            <h4>${item.title}</h4>
+            <span>Zoom ↗</span>
+          </div>
+        </div>
+      </div>`).join("");
+
+    let lbIdx = 0;
+    const lightbox = document.getElementById("lightbox");
+    function openLightbox(i) {
+      lbIdx = i;
+      const item = GALLERY_ITEMS[lbIdx];
+      const img = document.getElementById("lbImg");
+      img.style.opacity = "1"; img.src = item.img;
+      document.getElementById("lbTitle").textContent = item.title;
+      document.getElementById("lbSub").textContent = item.sub;
+      lightbox.classList.add("open");
+    }
+    function closeLightbox() { lightbox.classList.remove("open"); }
+    function stepLightbox(dir) { openLightbox((lbIdx + dir + GALLERY_ITEMS.length) % GALLERY_ITEMS.length); }
+
+    /* =====================================================================
+       BEFORE / AFTER DRAG SLIDER
+       ===================================================================== */
+    const baSlider = document.getElementById("baSlider");
+    const baBefore = document.getElementById("baBefore");
+    const baHandle = document.getElementById("baHandle");
+    let dragging = false;
+    function setSlide(clientX) {
+      const r = baSlider.getBoundingClientRect();
+      const pct = Math.min(96, Math.max(4, ((clientX - r.left) / r.width) * 100));
+      baBefore.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+      baHandle.style.left = `${pct}%`;
+    }
+    baSlider.addEventListener("pointerdown", (e) => {
+      dragging = true; baSlider.setPointerCapture(e.pointerId); setSlide(e.clientX);
+    });
+    baSlider.addEventListener("pointermove", (e) => { if (dragging) setSlide(e.clientX); });
+    ["pointerup", "pointercancel"].forEach((ev) => baSlider.addEventListener(ev, () => (dragging = false)));
+
+    /* =====================================================================
+       WHATSAPP QUOTE BUILDER
+       ===================================================================== */
+    document.querySelectorAll("#bizChips .chip-toggle").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll("#bizChips .chip-toggle").forEach((c) => c.classList.remove("selected"));
+        chip.classList.add("selected"); updateQuote();
+      });
+    });
+    document.querySelectorAll("#featChips .chip-toggle").forEach((chip) => {
+      chip.addEventListener("click", () => { chip.classList.toggle("selected"); updateQuote(); });
+    });
+    function updateQuote() {
+      const biz = document.querySelector("#bizChips .selected")?.dataset.val || "Business";
+      const feats = [...document.querySelectorAll("#featChips .selected")].map((c) => `• ${c.dataset.val}`);
+      const msg = `Namaste ${CONFIG.brand}!\nBusiness: ${biz}\n\nRequired Animations/Features:\n${feats.length ? feats.join("\n") : "• Custom Design"}\n\nKripya quote aur demo timeline share kar dijiye.`;
+      document.getElementById("waPreview").textContent = msg;
+      document.getElementById("builderSendBtn").href = waLink(CONFIG.whatsapp, msg);
+    }
+    updateQuote();
+
+    /* =====================================================================
+       BOOKING SYSTEM (LOCAL + GMAIL FORMSUBMIT + OPTIONAL GOOGLE SHEET SYNC)
+       ===================================================================== */
+    const normalizePhone = (raw) => {
+      let digits = String(raw || "").replace(/\D/g, "");
+      if (digits.length === 12 && digits.startsWith("91")) digits = digits.slice(2);
+      if (digits.length === 11 && digits.startsWith("0")) digits = digits.slice(1);
+      return digits;
+    };
+
+    function getLocalBookings() {
+      try {
+        const raw = localStorage.getItem(CONFIG.storageKey);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      // Seed 1 clearly labeled demo sample so owner immediately sees the panel layout
+      const sample = [{
+        id: "UV-DEMO1",
+        name: "Demo Client (Sample)",
+        phone: "9876543210",
+        business: "Cafe / Restaurant",
+        date: todayStr,
+        slot: "Evening (6 PM - 9 PM)",
+        notes: "Ye sample entry hai testing ke liye — delete button se hata sakte ho.",
+        status: "New",
+        createdAt: new Date().toLocaleString("en-IN")
+      }];
+      try { localStorage.setItem(CONFIG.storageKey, JSON.stringify(sample)); } catch (e) {}
+      return sample;
+    }
+
+    function saveLocalBookings(arr) {
+      try { localStorage.setItem(CONFIG.storageKey, JSON.stringify(arr)); } catch (e) {}
+      updateNewBadge();
+    }
+
+    function updateNewBadge() {
+      const n = getLocalBookings().filter((b) => b.status === "New").length;
+      document.getElementById("navNewDot").classList.toggle("show", n > 0);
+    }
+    updateNewBadge();
+
+    async function processBooking(payload, btnEl, successEl, formEl) {
+      const cleanPhone = normalizePhone(payload.phone);
+      if (!/^[6-9]\d{9}$/.test(cleanPhone)) {
+        alert("Kripya sahi 10-digit Indian WhatsApp / Mobile number daalo.");
+        return;
+      }
+
+      const origText = btnEl.textContent;
+      btnEl.disabled = true;
+      btnEl.textContent = "Booking Save Ho Rahi Hai...";
+
+      const booking = {
+        id: "UV-" + Math.random().toString(36).slice(2, 7).toUpperCase(),
+        name: payload.name.trim(),
+        phone: cleanPhone,
+        business: payload.business,
+        date: payload.date,
+        slot: payload.slot,
+        notes: (payload.notes || "").trim(),
+        status: "New",
+        createdAt: new Date().toLocaleString("en-IN")
+      };
+
+      // 1) Save locally right away
+      const list = getLocalBookings();
+      list.unshift(booking);
+      saveLocalBookings(list);
+
+      // 2) Optional Cloud Sync (Google Apps Script URL)
+      let cloudMsg = "";
+      if (CONFIG.cloudApiUrl) {
+        try {
+          await fetch(CONFIG.cloudApiUrl, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "create", booking })
+          });
+          cloudMsg = "Cloud Sheet synced ✓";
+        } catch (err) {
+          cloudMsg = "Cloud sync pending";
+        }
+      }
+
+      // 3) Auto Gmail notification to yogeshsingh9235@gmail.com via FormSubmit AJAX
+      let mailStatus = "Gmail alert bhejne ki koshish ho rahi hai...";
+      try {
+        const res = await fetch(CONFIG.formSubmitUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify({
+            _subject: `New UV Web Studio Booking: ${booking.name} (${booking.phone})`,
+            _template: "table",
+            _captcha: "false",
+            Booking_ID: booking.id,
+            Client_Name: booking.name,
+            Client_WhatsApp: "+91 " + booking.phone,
+            Business_Type: booking.business,
+            Preferred_Date: booking.date,
+            Time_Slot: booking.slot,
+            Notes: booking.notes || "None",
+            Submitted_At: booking.createdAt
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && (data.success === "true" || data.success === true || data.message)) {
+          mailStatus = `Gmail alert sent (${CONFIG.email}) — pehli baar FormSubmit activation mail click karna hoga.`;
+        } else {
+          mailStatus = `Gmail backup ready (${CONFIG.email}) — neeche WhatsApp button dabao.`;
+        }
+      } catch (err) {
+        mailStatus = `Offline/blocked email alert — neeche WhatsApp par seedha bhejo.`;
+      }
+
+      const ownerWaText =
+        `New Booking — ${CONFIG.brand}\n` +
+        `ID: ${booking.id}\n` +
+        `Name: ${booking.name}\n` +
+        `Client Mobile: +91 ${booking.phone}\n` +
+        `Business: ${booking.business}\n` +
+        `Date: ${booking.date}\n` +
+        `Slot: ${booking.slot}` +
+        (booking.notes ? `\nNotes: ${booking.notes}` : "");
+
+      const waHref = waLink(CONFIG.whatsapp, ownerWaText);
+      const mailHref = `mailto:${CONFIG.email}?subject=${encodeURIComponent("New Booking " + booking.id)}&body=${encodeURIComponent(ownerWaText)}`;
+
+      successEl.innerHTML = `
+        <strong style="color:var(--emerald); font-family:'Syne',sans-serif; font-size:1.02rem;">&#10003; Booking Confirmed (${escapeHtml(booking.id)})</strong>
+        <div class="book-status-line">${escapeHtml(mailStatus)}${cloudMsg ? " · " + escapeHtml(cloudMsg) : ""}</div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;">
+          <a class="btn btn-wa btn-sm" href="${waHref}" target="_blank" rel="noopener">WhatsApp Alert Bhejo (+91 92358 92993) →</a>
+          <a class="btn btn-glass btn-sm" href="${mailHref}">Open Gmail Backup</a>
+        </div>
+      `;
+      successEl.classList.add("show");
+      btnEl.disabled = false;
+      btnEl.textContent = origText;
+      formEl.reset();
+      ["fDate", "mDate"].forEach((id) => { const el = document.getElementById(id); if (el) el.value = todayStr; });
+    }
+
+    document.getElementById("mainBookingForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      processBooking({
+        name: document.getElementById("fName").value,
+        phone: document.getElementById("fPhone").value,
+        business: document.getElementById("fBiz").value,
+        date: document.getElementById("fDate").value,
+        slot: document.getElementById("fSlot").value,
+        notes: document.getElementById("fNotes").value
+      }, document.getElementById("fSubmitBtn"), document.getElementById("mainBookSuccess"), e.target);
+    });
+
+    document.getElementById("modalBookingForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      processBooking({
+        name: document.getElementById("mName").value,
+        phone: document.getElementById("mPhone").value,
+        business: document.getElementById("mBiz").value,
+        date: document.getElementById("mDate").value,
+        slot: document.getElementById("mSlot").value,
+        notes: "Booked via Quick Popup"
+      }, document.getElementById("mSubmitBtn"), document.getElementById("modalBookSuccess"), e.target);
+    });
+
+    const bookingModal = document.getElementById("bookingModal");
+    function openBookingModal() { bookingModal.classList.add("open"); }
+    function closeBookingModal() { bookingModal.classList.remove("open"); }
+
+    /* =====================================================================
+       PRIVATE ADMIN LOGIN & BOOKINGS DASHBOARD
+       ===================================================================== */
+    const adminModal = document.getElementById("adminModal");
+    const adminCard = document.getElementById("adminCard");
+    const adminLoginView = document.getElementById("adminLoginView");
+    const adminDashView = document.getElementById("adminDashView");
+    let currentFilter = "ALL";
+    let bookingsCache = [];
+
+    function openAdmin() {
+      adminModal.classList.add("open");
+      if (sessionStorage.getItem("uv_admin_auth") === "1") {
+        showAdminDash();
+      } else {
+        adminCard.classList.remove("admin-wide");
+        adminLoginView.style.display = "block";
+        adminDashView.style.display = "none";
+      }
+    }
+    function closeAdmin() { adminModal.classList.remove("open"); }
+
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      const u = document.getElementById("admUser").value.trim().toLowerCase();
+      const p = document.getElementById("admPass").value;
+      const err = document.getElementById("loginErr");
+      const [uh, ph] = await Promise.all([sha256Hex(u), sha256Hex(p)]);
+      if (uh === CONFIG.adminIdHash && ph === CONFIG.adminPassHash) {
+        err.style.display = "none";
+        sessionStorage.setItem("uv_admin_auth", "1");
+        document.getElementById("admPass").value = "";
+        showAdminDash();
+      } else {
+        err.style.display = "block";
+      }
+    }
+
+    function adminLogout() {
+      sessionStorage.removeItem("uv_admin_auth");
+      adminCard.classList.remove("admin-wide");
+      adminDashView.style.display = "none";
+      adminLoginView.style.display = "block";
+    }
+
+    async function showAdminDash() {
+      adminCard.classList.add("admin-wide");
+      adminLoginView.style.display = "none";
+      adminDashView.style.display = "block";
+      await refreshBookings();
+    }
+
+    async function refreshBookings() {
+      const note = document.getElementById("cloudNote");
+      if (CONFIG.cloudApiUrl) {
+        note.className = "admin-mode-note cloud-ok";
+        note.innerHTML = "&#10003; <strong>Cloud Sync ON:</strong> Sabhi clients ki bookings Google Sheet se live load ho rahi hain.";
+        try {
+          const r = await fetch(CONFIG.cloudApiUrl + "?action=list&t=" + Date.now(), { cache: "no-store" });
+          const data = await r.json();
+          if (Array.isArray(data.bookings)) {
+            bookingsCache = data.bookings;
+            saveLocalBookings(bookingsCache);
+          } else {
+            bookingsCache = getLocalBookings();
+          }
+        } catch (err) {
+          note.className = "admin-mode-note";
+          note.innerHTML = "&#9888; Cloud link se data fetch nahi hua — abhi local saved bookings dikh rahi hain.";
+          bookingsCache = getLocalBookings();
+        }
+      } else {
+        note.className = "admin-mode-note";
+        note.innerHTML = "&#8505; <strong>Local Preview Mode:</strong> Abhi bookings sirf isi browser me dikhengi. Sab alag-alag clients ke phone ki bookings yahan laane ke liye chat me diya 2-minute ka free Google Sheet URL <code>CONFIG.cloudApiUrl</code> me paste kar dena. Email alerts already <strong>yogeshsingh9235@gmail.com</strong> par set hain.";
+        bookingsCache = getLocalBookings();
+      }
+      renderBookings();
+    }
+
+    document.querySelectorAll("#admFilters .chip-toggle").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll("#admFilters .chip-toggle").forEach((c) => c.classList.remove("selected"));
+        chip.classList.add("selected");
+        currentFilter = chip.dataset.f;
+        renderBookings();
+      });
+    });
+
+    function renderBookings() {
+      const q = (document.getElementById("admSearch").value || "").toLowerCase().trim();
+      const all = bookingsCache;
+      document.getElementById("stTotal").textContent = all.length;
+      document.getElementById("stNew").textContent = all.filter((b) => b.status === "New").length;
+      document.getElementById("stContacted").textContent = all.filter((b) => b.status === "Contacted").length;
+      document.getElementById("stConfirmed").textContent = all.filter((b) => b.status === "Confirmed").length;
+
+      const filtered = all.filter((b) => {
+        if (currentFilter !== "ALL" && b.status !== currentFilter) return false;
+        if (!q) return true;
+        return `${b.id} ${b.name} ${b.phone} ${b.business} ${b.notes}`.toLowerCase().includes(q);
+      });
+
+      const box = document.getElementById("bookingList");
+      if (!filtered.length) {
+        box.innerHTML = `<div style="text-align:center; padding:32px; color:var(--muted);">Koi booking match nahi hui.</div>`;
+        return;
+      }
+
+      box.innerHTML = filtered.map((b) => {
+        const replyMsg = `Namaste ${b.name} ji! Main ${CONFIG.brand} se bol raha hu. Aapki ${b.business} website booking (${b.id}) mil gayi hai — ${b.date}, ${b.slot}. Kab baat karein?`;
+        const cleanPh = normalizePhone(b.phone);
+        return `
+          <div class="bk-card">
+            <div class="bk-top">
+              <div>
+                <span class="bk-id">${escapeHtml(b.id)}</span> ·
+                <strong>${escapeHtml(b.name)}</strong>
+              </div>
+              <span class="bk-phone">&#128222; +91 ${escapeHtml(cleanPh || b.phone)}</span>
+            </div>
+            <div class="bk-meta">
+              <strong>${escapeHtml(b.business)}</strong> · ${escapeHtml(b.date)} · ${escapeHtml(b.slot)}<br/>
+              ${b.notes ? `Notes: ${escapeHtml(b.notes)} · ` : ""}Added: ${escapeHtml(b.createdAt || "")}
+            </div>
+            <div class="bk-actions">
+              <select class="bk-status" data-id="${escapeHtml(b.id)}" onchange="updateBookingStatus(this.dataset.id, this.value)">
+                ${["New","Contacted","Confirmed","Closed"].map((st) => `<option value="${st}" ${b.status===st?"selected":""}>${st}</option>`).join("")}
+              </select>
+              <a class="btn btn-wa btn-sm" href="${waLink("91" + cleanPh, replyMsg)}" target="_blank" rel="noopener">WhatsApp Client</a>
+              <a class="btn btn-glass btn-sm" href="tel:+91${escapeHtml(cleanPh)}">Call</a>
+              <button class="btn btn-danger btn-sm" data-id="${escapeHtml(b.id)}" onclick="deleteBooking(this.dataset.id)">Delete</button>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function updateBookingStatus(id, status) {
+      const idx = bookingsCache.findIndex((b) => b.id === id);
+      if (idx === -1) return;
+      bookingsCache[idx].status = status;
+      saveLocalBookings(bookingsCache);
+      if (CONFIG.cloudApiUrl) {
+        fetch(CONFIG.cloudApiUrl, {
+          method: "POST", mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "status", id, status })
+        }).catch(() => {});
+      }
+      renderBookings();
+    }
+
+    function deleteBooking(id) {
+      if (!confirm("Ye booking delete karni hai?")) return;
+      bookingsCache = bookingsCache.filter((b) => b.id !== id);
+      saveLocalBookings(bookingsCache);
+      if (CONFIG.cloudApiUrl) {
+        fetch(CONFIG.cloudApiUrl, {
+          method: "POST", mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "delete", id })
+        }).catch(() => {});
+      }
+      renderBookings();
+    }
+
+    function exportBookingsCSV() {
+      const headers = ["ID","Name","Phone","Business","Date","Slot","Status","Notes","CreatedAt"];
+      const rows = bookingsCache.map((b) => headers.map((k) => {
+        const key = k === "CreatedAt" ? "createdAt" : k.toLowerCase();
+        return `"${String(b[key] ?? "").replace(/"/g, '""')}"`;
+      }).join(","));
+      const blob = new Blob([[headers.join(","), ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = `uv-web-studio-bookings-${todayStr}.csv`; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Auto-open admin if URL ends with #admin
+    if (window.location.hash === "#admin") openAdmin();
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") { closeBookingModal(); closeLightbox(); closeAdmin(); }
+    });
+
+    /* =====================================================================
+       SCROLL REVEAL OBSERVER (3D LEFT / RIGHT / UP)
+       ===================================================================== */
+    const revIO = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (en.isIntersecting) { en.target.classList.add("in"); revIO.unobserve(en.target); }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll(".reveal, .reveal-left, .reveal-right").forEach((el) => revIO.observe(el));
+  </script>
+</body>
+</html>
